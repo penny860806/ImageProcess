@@ -1,0 +1,3895 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI ARENA｜Image Processing Lab 影像實驗室</title>
+  <meta name="description" content="供高中資訊科學生學習數位影像、影像變化、影像前處理及影像距離計算的互動式 8×8 灰階影像教學實驗室。" />
+  <meta property="og:title" content="AI ARENA｜Image Processing Lab 影像實驗室" />
+  <meta property="og:description" content="供高中資訊科學生學習數位影像、影像變化、影像前處理及影像距離計算的互動式 8×8 灰階影像教學實驗室。" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-canvas: #f2f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f7f9fc;
+      --bg-hover: #edf2f7;
+
+      --border: #d5dde8;
+      --border-light: #e5ebf2;
+      --border-strong: #b4c2d4;
+
+      --navy: #0f1f3d;
+      --navy-mid: #1c3259;
+      --navy-muted: #334e7b;
+
+      --text-primary: #0f172a;
+      --text-secondary: #435066;
+      --text-muted: #64748b;
+
+      --purple: #6d28d9;
+      --purple-dark: #5b21b6;
+      --purple-soft: #f3effe;
+      --purple-border: #d8c8fb;
+
+      --mint: #0f766e;
+      --mint-bright: #14b8a6;
+      --mint-soft: #eafaf6;
+      --mint-border: #a6e3d7;
+
+      --orange: #c2410c;
+      --orange-soft: #fff4ed;
+      --orange-border: #fed7aa;
+
+      --gray-neutral: #526075;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+
+      --header-h: 56px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 16px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 2px;
+    }
+
+    .mono, .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== Top Bar (3-Zone Contract) ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: var(--navy);
+      color: #f8fafc;
+      border-bottom: 1px solid #091327;
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sep {
+      color: #5eead4;
+      margin: 0 2px;
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+
+    .topnav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .topnav a:hover {
+      color: #ffffff;
+      border-bottom-color: #5eead4;
+    }
+
+    .btn-header-reset {
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #0f1f3d;
+      background: #e6fffa;
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-md);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-header-reset:hover {
+      background: #ccfbf1;
+    }
+
+    /* ==================== Main Container ==================== */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==================== Toolbar & Scenarios ==================== */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .toolbar-panel {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .scenario-btn {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .scenario-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .scenario-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .view-toggles {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .check-inline input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--navy);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .scenario-note {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-note strong {
+      color: var(--navy);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ==================== 3-Column Lab Stage ==================== */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stage-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .col-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .col-title-group {
+      min-width: 0;
+    }
+
+    .col-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .col-kicker.k-orig { color: var(--navy-muted); }
+    .col-kicker.k-trans { color: var(--purple); }
+    .col-kicker.k-proc { color: var(--mint); }
+
+    .col-title {
+      margin: 1px 0 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .col-en {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .col-meta {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-text-action {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-text-action:hover {
+      background: var(--bg-hover);
+      color: var(--navy);
+    }
+
+    /* ==================== Uniform 8x8 Pixel Grid ==================== */
+    .grid-stage {
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .grid-frame {
+      width: 100%;
+      max-width: 312px;
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      grid-template-rows: 16px 1fr;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .axis-corner {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+    }
+
+    .axis-cols {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 16px;
+    }
+
+    .axis-rows {
+      display: grid;
+      grid-template-rows: repeat(8, 1fr);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      align-items: center;
+      text-align: right;
+      padding-right: 2px;
+    }
+
+    .pixel-grid-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid #94a3b8;
+      background: #000000;
+    }
+
+    .pixel-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+    }
+
+    .pixel-grid.draw-mode {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .pixel-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1;
+      border-right: 1px solid rgba(148, 163, 184, 0.22);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .pixel-grid.draw-mode .pixel-cell {
+      cursor: crosshair;
+    }
+
+    .pixel-cell:nth-child(8n) {
+      border-right: none;
+    }
+
+    .pixel-cell:nth-child(n+57) {
+      border-bottom: none;
+    }
+
+    .pixel-cell.hide-val {
+      color: transparent !important;
+    }
+
+    .pixel-cell.selected {
+      z-index: 3;
+      box-shadow: inset 0 0 0 2px #14b8a6, inset 0 0 0 3px #ffffff;
+    }
+
+    .pixel-cell:hover {
+      z-index: 2;
+      box-shadow: inset 0 0 0 1.5px rgba(20, 184, 166, 0.75);
+    }
+
+    .pixel-cell.selected:hover {
+      z-index: 4;
+      box-shadow: inset 0 0 0 2px #14b8a6, inset 0 0 0 3px #ffffff;
+    }
+
+    .pixel-cell.has-decimal {
+      font-size: 9.5px;
+      letter-spacing: -0.04em;
+    }
+
+    /* Centroid overlay */
+    .centroid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+
+    .centroid-overlay.visible {
+      display: block;
+    }
+
+    .grid-caption {
+      width: 100%;
+      max-width: 312px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .pipeline-bar {
+      padding: 9px 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-light);
+      line-height: 1.45;
+      min-height: 36px;
+    }
+
+    .pipeline-bar strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .pipe-step-trans {
+      color: var(--purple-dark);
+      font-weight: 500;
+    }
+
+    .pipe-step-proc {
+      color: var(--mint);
+      font-weight: 500;
+    }
+
+    .pipe-arrow {
+      color: #94a3b8;
+      margin: 0 4px;
+    }
+
+    /* ==================== Column Control Decks ==================== */
+    .col-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented.full {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      width: 100%;
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--navy);
+    }
+
+    .seg-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    /* Digit Picker */
+    .digit-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .digit-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .digit-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .digit-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .digit-btn canvas {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: #000;
+    }
+
+    .digit-btn span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .hint-text {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Draw Panel */
+    .draw-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brush-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .brush-swatch {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .btn-group-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn.active-tool {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: var(--purple-dark);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-mid);
+      border-color: var(--navy-mid);
+    }
+
+    .btn-mint {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #ffffff;
+    }
+
+    .btn-mint:hover {
+      background: #0d625b;
+      border-color: #0d625b;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
+    .quick-vals {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-val-btn {
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    .quick-val-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    /* Transform & Preprocess Rows (flat hairline dividers, NO nested cards) */
+    .op-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .op-item:first-child {
+      padding-top: 2px;
+    }
+
+    .op-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .op-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .op-toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      min-width: 0;
+    }
+
+    .op-toggle-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .accent-purple input[type="checkbox"],
+    .accent-purple input[type="range"] {
+      accent-color: var(--purple);
+    }
+
+    .accent-mint input[type="checkbox"],
+    .accent-mint input[type="range"] {
+      accent-color: var(--mint);
+    }
+
+    .op-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .op-en {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .op-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .op-item.enabled .op-name {
+      color: var(--navy);
+    }
+
+    .accent-purple .op-item.enabled .op-val {
+      color: var(--purple-dark);
+    }
+
+    .accent-mint .op-item.enabled .op-val {
+      color: var(--mint);
+    }
+
+    .op-controls {
+      margin-top: 7px;
+      padding-left: 23px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 0.15s ease;
+    }
+
+    .op-item:not(.enabled) .op-controls {
+      opacity: 0.58;
+    }
+
+    .op-item:not(.enabled) .op-controls:hover {
+      opacity: 0.92;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .slider-row.compact-lbl {
+      grid-template-columns: 44px 1fr 40px;
+    }
+
+    .slider-row.no-lbl {
+      grid-template-columns: 1fr;
+    }
+
+    .slider-val {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--text-primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 18px;
+      margin: 0;
+      cursor: pointer;
+      accent-color: var(--navy);
+    }
+
+    .op-subnote {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .op-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      line-height: 1.5;
+    }
+
+    .op-inline-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .two-col-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+
+    .order-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .order-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mint);
+      margin-right: 2px;
+    }
+
+    .btn-icon {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--navy);
+    }
+
+    .btn-icon:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .none-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      gap: 8px;
+    }
+
+    .none-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .none-btn:hover {
+      background: var(--bg-hover);
+      color: var(--navy);
+    }
+
+    .none-btn.active {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: var(--mint);
+      font-weight: 600;
+    }
+
+    .kernel-inline {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      line-height: 1.4;
+    }
+
+    .orig-copy-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==================== Section Headers ==================== */
+    .section-head {
+      padding: 15px 18px 12px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .section-body {
+      padding: 16px 18px;
+    }
+
+    /* ==================== Distance Table ==================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.dist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .dist-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .dist-table th.num-col,
+    .dist-table td.num-col {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dist-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    .dist-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .metric-name {
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .metric-en {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .metric-formula {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .dist-val {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .delta-down {
+      color: var(--mint);
+      font-weight: 600;
+    }
+
+    .delta-up {
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .delta-same {
+      color: var(--gray-neutral);
+      font-weight: 500;
+    }
+
+    .delta-pct {
+      font-size: 11.5px;
+      font-weight: 400;
+      margin-left: 4px;
+      opacity: 0.9;
+    }
+
+    .notice-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .notice-box p {
+      margin: 0;
+    }
+
+    .notice-box strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    /* ==================== Heatmap & Pixel Inspector ==================== */
+    .diff-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .heatmap-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .heatmap-legend {
+      width: 100%;
+      max-width: 312px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .legend-bar {
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(17, 1fr);
+      overflow: hidden;
+    }
+
+    .legend-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .heatmap-stats {
+      width: 100%;
+      max-width: 312px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .inspector-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .inspector-coords {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .kv-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kv-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    .inspector-pixels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .px-card {
+      padding: 11px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .px-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .px-swatch {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .px-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .diff-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .diff-detail-table th,
+    .diff-detail-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .diff-detail-table th {
+      color: var(--text-muted);
+      font-weight: 500;
+      background: var(--bg-subtle);
+    }
+
+    .diff-detail-table td.num-col,
+    .diff-detail-table th.num-col {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diff-detail-table tr.active-row td {
+      background: var(--purple-soft);
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* ==================== C++ Export ==================== */
+    .export-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .export-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .export-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .export-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 14px 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .copy-feedback {
+      font-size: 12px;
+      color: var(--mint);
+      font-weight: 500;
+      min-width: 56px;
+    }
+
+    /* ==================== Footer ==================== */
+    .footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== Responsive ==================== */
+    @media (max-width: 1120px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-frame, .grid-caption, .heatmap-legend, .heatmap-stats {
+        max-width: 340px;
+      }
+
+      .diff-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .topnav {
+        display: none;
+      }
+
+      .topbar-inner {
+        gap: 12px;
+        padding: 0 14px;
+      }
+
+      .brand {
+        font-size: 13.5px;
+      }
+
+      .container {
+        padding: 12px 12px 32px;
+        gap: 14px;
+      }
+
+      .toolbar-panel, .section-head, .section-body {
+        padding: 12px 14px;
+      }
+
+      .inspector-pixels {
+        grid-template-columns: 1fr;
+      }
+
+      .two-col-sliders {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-sub {
+        display: none;
+      }
+
+      .pixel-cell {
+        font-size: 9.5px;
+      }
+
+      .pixel-cell.has-decimal {
+        font-size: 8.5px;
+      }
+
+      .scenario-btn {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+
+      .dist-table th, .dist-table td {
+        padding: 8px 8px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar: Strict 3-Zone Contract -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#stage" class="brand">
+        AI ARENA<span class="brand-sep">｜</span>Image Processing Lab <span class="brand-sub">影像實驗室</span>
+      </a>
+      <nav class="topnav" aria-label="主要導覽">
+        <a href="#stage">影像實驗</a>
+        <a href="#distance">距離計算</a>
+        <a href="#heatmap">差異熱圖</a>
+        <a href="#export">C++ 匯出</a>
+      </nav>
+      <button type="button" id="btn-reset-all" class="btn-header-reset">重設實驗室</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Quick Experiment Scenarios & Global Display Switches -->
+    <section class="panel toolbar-panel" aria-label="快速實驗情境與顯示設定">
+      <div class="toolbar-top">
+        <div class="scenario-row" role="group" aria-label="快速實驗情境">
+          <span class="toolbar-label">快速實驗情境</span>
+          <button type="button" class="scenario-btn" data-scenario="brightness">1. 亮度變化 × 正規化</button>
+          <button type="button" class="scenario-btn" data-scenario="translation">2. 位置偏移 × 重心校正</button>
+          <button type="button" class="scenario-btn" data-scenario="noise">3. 脈衝雜訊 × 中值濾波</button>
+          <button type="button" class="scenario-btn" data-scenario="blur">4. 影像模糊 × 二值化</button>
+          <button type="button" class="scenario-btn" data-scenario="mixed">5. 混合干擾 × 自由前處理</button>
+        </div>
+        <div class="view-toggles">
+          <label class="check-inline">
+            <input type="checkbox" id="toggle-values" checked />
+            <span>顯示像素數值</span>
+          </label>
+          <label class="check-inline">
+            <input type="checkbox" id="toggle-centroid" />
+            <span>顯示重心標記</span>
+          </label>
+        </div>
+      </div>
+      <div class="scenario-note" id="scenario-note">
+        <strong>實驗提示</strong>
+        <span>灰階範圍 0（黑）～ 16（白）。可點選上方快速實驗情境，或直接在三欄中調整原始影像、影像變化與前處理組合，即時觀察距離與像素差異。</span>
+      </div>
+    </section>
+
+    <!-- Primary 3-Column Lab Stage -->
+    <section id="stage" class="stage-grid" aria-label="三欄影像實驗區">
+
+      <!-- Column 1: Original Image -->
+      <article class="stage-col">
+        <div class="col-header">
+          <div class="col-title-group">
+            <div class="col-kicker k-orig">步驟 1 · 輸入來源</div>
+            <h1 class="col-title">原始影像<span class="col-en">Original Image</span></h1>
+            <div class="col-meta" id="meta-original">範圍 0–16 · 重心 (3.5, 3.5)</div>
+          </div>
+        </div>
+
+        <div class="grid-stage">
+          <div class="grid-frame">
+            <div class="axis-corner" aria-hidden="true">r\c</div>
+            <div class="axis-cols" aria-hidden="true">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+            <div class="axis-rows" aria-hidden="true">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+            <div class="pixel-grid-wrap">
+              <div id="grid-original" class="pixel-grid" role="grid" aria-label="原始影像 8×8 像素網格"></div>
+              <svg id="centroid-original" class="centroid-overlay" viewBox="0 0 8 8" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="grid-caption">
+            <span id="caption-original">預設數字 3（8×8 灰階）</span>
+            <span class="mono">0 = 黑 · 16 = 白</span>
+          </div>
+        </div>
+
+        <div class="pipeline-bar">
+          <strong>資料來源：</strong><span id="source-summary">教學示意預設數字 3（64 像素）</span>
+        </div>
+
+        <div class="col-body">
+          <div class="segmented full" role="tablist" aria-label="原始影像模式">
+            <button type="button" id="tab-preset" class="seg-btn active" role="tab" aria-selected="true">預設數字（0–9）</button>
+            <button type="button" id="tab-draw" class="seg-btn" role="tab" aria-selected="false">自行繪製數字</button>
+          </div>
+
+          <!-- Mode A: Preset Digits -->
+          <div id="panel-preset">
+            <div id="digit-picker" class="digit-grid" role="group" aria-label="選擇預設數字 0 到 9"></div>
+            <p class="hint-text">※ 內建 0～9 灰階像素陣列為本實驗室自製之<strong>教學示意資料</strong>（數值 0～16），不使用外部圖片。</p>
+          </div>
+
+          <!-- Mode B: Custom Draw -->
+          <div id="panel-draw" class="draw-controls hidden">
+            <div>
+              <div class="brush-preview-row">
+                <label for="brush-slider">
+                  <span id="brush-swatch" class="brush-swatch"></span>
+                  <strong>筆刷亮度</strong>（0～16）
+                </label>
+                <span class="mono" id="brush-val">16</span>
+              </div>
+              <input type="range" id="brush-slider" min="0" max="16" step="1" value="16" aria-label="筆刷亮度" />
+              <div class="op-inline-actions" style="margin-top:4px;">
+                <span class="op-subnote">快速亮度：</span>
+                <div class="quick-vals">
+                  <button type="button" class="quick-val-btn" data-brush="4">4</button>
+                  <button type="button" class="quick-val-btn" data-brush="8">8</button>
+                  <button type="button" class="quick-val-btn" data-brush="12">12</button>
+                  <button type="button" class="quick-val-btn" data-brush="16">16</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-group-grid">
+              <button type="button" id="btn-eraser" class="btn" aria-pressed="false">橡皮擦（設為 0）</button>
+              <button type="button" id="btn-clear-canvas" class="btn">清空畫布</button>
+              <button type="button" id="btn-restore-digit" class="btn" style="grid-column: span 2;">恢復目前預設數字（<span id="restore-digit-label">3</span>）</button>
+            </div>
+
+            <p class="hint-text" style="margin-top:0;">在上方 8×8 網格點擊或拖曳即可繪製（支援滑鼠與觸控）。</p>
+          </div>
+
+          <div class="orig-copy-row">
+            <button type="button" id="btn-copy-orig-cpp" class="btn btn-sm">複製為 C++ 一維陣列</button>
+            <span id="orig-copy-msg" class="copy-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Column 2: Transformed Image -->
+      <article class="stage-col accent-purple">
+        <div class="col-header">
+          <div class="col-title-group">
+            <div class="col-kicker k-trans">步驟 2 · 干擾與變化</div>
+            <h2 class="col-title">變化後影像<span class="col-en">Transformed Image</span></h2>
+            <div class="col-meta" id="meta-transformed">範圍 0–16 · 重心 (3.5, 3.5)</div>
+          </div>
+          <button type="button" id="btn-reset-transforms" class="btn-text-action">重設變化</button>
+        </div>
+
+        <div class="grid-stage">
+          <div class="grid-frame">
+            <div class="axis-corner" aria-hidden="true">r\c</div>
+            <div class="axis-cols" aria-hidden="true">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+            <div class="axis-rows" aria-hidden="true">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+            <div class="pixel-grid-wrap">
+              <div id="grid-transformed" class="pixel-grid" role="grid" aria-label="變化後影像 8×8 像素網格"></div>
+              <svg id="centroid-transformed" class="centroid-overlay" viewBox="0 0 8 8" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="grid-caption">
+            <span id="caption-transformed">尚未啟用影像變化</span>
+            <span class="mono">數值限制 0–16</span>
+          </div>
+        </div>
+
+        <div class="pipeline-bar" id="transform-order-bar">
+          <strong>處理順序：</strong>原始影像（無啟用變化）
+        </div>
+
+        <div class="col-body">
+          <!-- 1. Brightness -->
+          <div class="op-item" id="row-t-brightness">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-brightness" />
+                <span class="op-name">1. 亮度變化</span>
+                <span class="op-en">Brightness</span>
+              </label>
+              <span class="op-val" id="val-brightness">× 1.00</span>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-brightness">亮度倍率</label>
+                <input type="range" id="sl-brightness" min="0.2" max="2.0" step="0.05" value="1.0" />
+                <span class="slider-val" id="sv-brightness">1.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Contrast -->
+          <div class="op-item" id="row-t-contrast">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-contrast" />
+                <span class="op-name">2. 對比變化</span>
+                <span class="op-en">Contrast</span>
+              </label>
+              <span class="op-val" id="val-contrast">× 1.00</span>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-contrast">對比倍率</label>
+                <input type="range" id="sl-contrast" min="0.2" max="2.5" step="0.05" value="1.0" />
+                <span class="slider-val" id="sv-contrast">1.00</span>
+              </div>
+              <div class="op-subnote">以中灰 8 為中心：p' = (p − 8) × k + 8</div>
+            </div>
+          </div>
+
+          <!-- 3. Translation -->
+          <div class="op-item" id="row-t-translation">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-translation" />
+                <span class="op-name">3. 位置偏移</span>
+                <span class="op-en">Translation</span>
+              </label>
+              <span class="op-val" id="val-translation">(0, 0)</span>
+            </div>
+            <div class="op-controls">
+              <div class="two-col-sliders">
+                <div class="slider-row compact-lbl">
+                  <label for="sl-tx">水平 Δc</label>
+                  <input type="range" id="sl-tx" min="-3" max="3" step="1" value="0" />
+                  <span class="slider-val" id="sv-tx">0</span>
+                </div>
+                <div class="slider-row compact-lbl">
+                  <label for="sl-ty">垂直 Δr</label>
+                  <input type="range" id="sl-ty" min="-3" max="3" step="1" value="0" />
+                  <span class="slider-val" id="sv-ty">0</span>
+                </div>
+              </div>
+              <div class="op-subnote">超出邊界裁切、空白補 0（不環繞）</div>
+            </div>
+          </div>
+
+          <!-- 4. Rotation -->
+          <div class="op-item" id="row-t-rotation">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-rotation" />
+                <span class="op-name">4. 角度旋轉</span>
+                <span class="op-en">Rotation</span>
+              </label>
+              <span class="op-val" id="val-rotation">0°</span>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-rotation">旋轉角度</label>
+                <input type="range" id="sl-rotation" min="-30" max="30" step="1" value="0" />
+                <span class="slider-val" id="sv-rotation">0°</span>
+              </div>
+              <div class="op-subnote">以中心 (3.5, 3.5) 雙線性插值重算像素</div>
+            </div>
+          </div>
+
+          <!-- 5. Scaling -->
+          <div class="op-item" id="row-t-scaling">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-scaling" />
+                <span class="op-name">5. 影像縮放</span>
+                <span class="op-en">Scaling</span>
+              </label>
+              <span class="op-val" id="val-scaling">× 1.00</span>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-scaling">縮放倍率</label>
+                <input type="range" id="sl-scaling" min="0.5" max="1.5" step="0.05" value="1.0" />
+                <span class="slider-val" id="sv-scaling">1.00</span>
+              </div>
+              <div class="op-subnote">以中心 (3.5, 3.5) 雙線性插值重算像素</div>
+            </div>
+          </div>
+
+          <!-- 6. Blur -->
+          <div class="op-item" id="row-t-blur">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-blur" />
+                <span class="op-name">6. 影像模糊</span>
+                <span class="op-en">Blur</span>
+              </label>
+              <span class="op-val" id="val-blur">輕度 (Lv.1)</span>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-blur">平滑程度</label>
+                <input type="range" id="sl-blur" min="1" max="3" step="1" value="1" />
+                <span class="slider-val" id="sv-blur">Lv.1</span>
+              </div>
+              <div class="kernel-inline" id="blur-kernel-info">權重：[1,2,1 / 2,4,2 / 1,2,1]（有效鄰域歸一化）</div>
+            </div>
+          </div>
+
+          <!-- 7. Salt-and-Pepper Noise -->
+          <div class="op-item" id="row-t-noise">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-noise" />
+                <span class="op-name">7. 脈衝雜訊</span>
+                <span class="op-en">Salt-and-Pepper</span>
+              </label>
+              <span class="op-val" id="val-noise">12% (8格)</span>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-noise">雜訊比例</label>
+                <input type="range" id="sl-noise" min="0" max="50" step="1" value="12" />
+                <span class="slider-val" id="sv-noise">12%</span>
+              </div>
+              <div class="op-inline-actions">
+                <span class="op-subnote mono" id="noise-seed-info">固定種子 Seed #1042</span>
+                <button type="button" id="btn-regen-noise" class="btn btn-sm">重新產生雜訊</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Occlusion -->
+          <div class="op-item" id="row-t-occlusion">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="en-occlusion" />
+                <span class="op-name">8. 局部遮擋</span>
+                <span class="op-en">Occlusion</span>
+              </label>
+              <span class="op-val" id="val-occlusion">(2,2) 3×3</span>
+            </div>
+            <div class="op-controls">
+              <div class="two-col-sliders">
+                <div class="slider-row compact-lbl">
+                  <label for="sl-occ-r">起始列</label>
+                  <input type="range" id="sl-occ-r" min="0" max="7" step="1" value="2" />
+                  <span class="slider-val" id="sv-occ-r">2</span>
+                </div>
+                <div class="slider-row compact-lbl">
+                  <label for="sl-occ-c">起始欄</label>
+                  <input type="range" id="sl-occ-c" min="0" max="7" step="1" value="2" />
+                  <span class="slider-val" id="sv-occ-c">2</span>
+                </div>
+                <div class="slider-row compact-lbl">
+                  <label for="sl-occ-w">寬度</label>
+                  <input type="range" id="sl-occ-w" min="1" max="6" step="1" value="3" />
+                  <span class="slider-val" id="sv-occ-w">3</span>
+                </div>
+                <div class="slider-row compact-lbl">
+                  <label for="sl-occ-h">高度</label>
+                  <input type="range" id="sl-occ-h" min="1" max="6" step="1" value="3" />
+                  <span class="slider-val" id="sv-occ-h">3</span>
+                </div>
+              </div>
+              <div class="op-subnote">矩形區域內像素一律設為 0（黑）</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Column 3: Processed Image -->
+      <article class="stage-col accent-mint">
+        <div class="col-header">
+          <div class="col-title-group">
+            <div class="col-kicker k-proc">步驟 3 · 復原與標準化</div>
+            <h2 class="col-title">前處理後影像<span class="col-en">Processed Image</span></h2>
+            <div class="col-meta" id="meta-processed">範圍 0–16 · 重心 (3.5, 3.5)</div>
+          </div>
+          <button type="button" id="btn-reset-preprocess" class="btn-text-action">設為不處理</button>
+        </div>
+
+        <div class="grid-stage">
+          <div class="grid-frame">
+            <div class="axis-corner" aria-hidden="true">r\c</div>
+            <div class="axis-cols" aria-hidden="true">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+            <div class="axis-rows" aria-hidden="true">
+              <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+            <div class="pixel-grid-wrap">
+              <div id="grid-processed" class="pixel-grid" role="grid" aria-label="前處理後影像 8×8 像素網格"></div>
+              <svg id="centroid-processed" class="centroid-overlay" viewBox="0 0 8 8" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="grid-caption">
+            <span id="caption-processed">目前：不處理（保留變化後影像）</span>
+            <span class="mono">可複選與排序</span>
+          </div>
+        </div>
+
+        <div class="pipeline-bar" id="preprocess-order-bar">
+          <strong>執行順序：</strong>變化後影像（不處理）
+        </div>
+
+        <div class="col-body">
+          <!-- 1. None -->
+          <div class="none-row">
+            <button type="button" id="btn-pp-none" class="none-btn active" aria-pressed="true">
+              <span>不處理（None）— 直接保留變化後影像</span>
+              <span class="mono" id="pp-none-state">啟用中</span>
+            </button>
+          </div>
+
+          <!-- 2. Min-Max Normalization -->
+          <div class="op-item" id="row-p-normalize">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="pp-normalize" data-pp="normalize" />
+                <span class="op-name">亮度正規化</span>
+                <span class="op-en">Min-Max Normalization</span>
+              </label>
+              <div class="order-btns" id="ord-normalize"></div>
+            </div>
+            <div class="op-controls">
+              <div class="op-subnote mono">p' = 16 × (p − min) / (max − min)</div>
+              <div class="op-readout" id="info-normalize">處理前：min 0.0, max 16.0 → 處理後：未啟用</div>
+            </div>
+          </div>
+
+          <!-- 3. Binarization -->
+          <div class="op-item" id="row-p-binarize">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="pp-binarize" data-pp="binarize" />
+                <span class="op-name">二值化</span>
+                <span class="op-en">Binarization</span>
+              </label>
+              <div class="order-btns" id="ord-binarize"></div>
+            </div>
+            <div class="op-controls">
+              <div class="slider-row">
+                <label for="sl-threshold">門檻值 T</label>
+                <input type="range" id="sl-threshold" min="0" max="16" step="0.5" value="8" />
+                <span class="slider-val" id="sv-threshold">8.0</span>
+              </div>
+              <div class="op-subnote">p ≥ T 設為 16；p &lt; T 設為 0</div>
+            </div>
+          </div>
+
+          <!-- 4. Mean Filter -->
+          <div class="op-item" id="row-p-mean">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="pp-mean" data-pp="mean" />
+                <span class="op-name">平均濾波</span>
+                <span class="op-en">Mean Filter</span>
+              </label>
+              <div class="order-btns" id="ord-mean"></div>
+            </div>
+            <div class="op-controls">
+              <div class="op-subnote">3×3 鄰域平均，邊界僅計算有效像素；以獨立陣列儲存結果，避免原地修改影響後續計算。</div>
+            </div>
+          </div>
+
+          <!-- 5. Median Filter -->
+          <div class="op-item" id="row-p-median">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="pp-median" data-pp="median" />
+                <span class="op-name">中值濾波</span>
+                <span class="op-en">Median Filter</span>
+              </label>
+              <div class="order-btns" id="ord-median"></div>
+            </div>
+            <div class="op-controls">
+              <div class="op-subnote">取 3×3 有效鄰域之中位數取代中心像素（邊界偶數格取中間兩數平均），可降低極端雜訊。</div>
+            </div>
+          </div>
+
+          <!-- 6. Centering -->
+          <div class="op-item" id="row-p-center">
+            <div class="op-head">
+              <label class="op-toggle-label">
+                <input type="checkbox" id="pp-center" data-pp="center" />
+                <span class="op-name">重心校正</span>
+                <span class="op-en">Centering</span>
+              </label>
+              <div class="order-btns" id="ord-center"></div>
+            </div>
+            <div class="op-controls">
+              <div class="op-readout" id="info-center">處理前：(3.50, 3.50) → 處理後：未啟用</div>
+              <div class="op-inline-actions">
+                <span class="op-subnote">依亮度加權重心平移至接近 (3.5, 3.5)</span>
+                <label class="check-inline" style="font-size:11.5px;">
+                  <input type="checkbox" id="toggle-centroid-sub" />
+                  <span>顯示重心標記</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <p class="hint-text">提示：勾選多項前處理時，將依勾選順序執行，亦可使用右側 <span class="mono">↑ / ↓</span> 調整順序以比較不同先後次序的差異。</p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Distance Calculation Section -->
+    <section id="distance" class="panel" aria-label="影像距離計算">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">影像距離計算（Distance Calculation）</h2>
+          <div class="section-sub">以原始影像為基準，即時計算 64 個像素之實際距離（與上方影像及匯出資料共用同一份陣列）</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="table-wrap">
+          <table class="dist-table">
+            <thead>
+              <tr>
+                <th scope="col">距離方法</th>
+                <th scope="col" class="num-col">變化後與原始影像的距離</th>
+                <th scope="col" class="num-col">前處理後與原始影像的距離</th>
+                <th scope="col" class="num-col">變化量</th>
+              </tr>
+            </thead>
+            <tbody id="distance-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="notice-box" role="note">
+          <p><strong>尺度提醒：</strong>不同距離公式的計算尺度不同，應比較相同距離公式處理前後的數值。</p>
+          <p><strong>實驗範圍說明：</strong>這個工具是單張影像的距離實驗，並非完整的分類模型測試，距離縮小不代表整體辨識準確率一定會提高。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pixel Difference Heatmap & Inspector -->
+    <section id="heatmap" class="panel" aria-label="像素差異分析">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">像素差異分析（Difference Heatmap）</h2>
+          <div class="section-sub">每格數值為 |原始影像 − 比較影像| 之絕對差，固定 0～16 顏色尺度（差異越大，顏色越深）</div>
+        </div>
+        <div class="segmented" role="tablist" aria-label="熱圖比較對象">
+          <button type="button" id="hm-tab-trans" class="seg-btn active" role="tab" aria-selected="true">原始 vs. 變化後</button>
+          <button type="button" id="hm-tab-proc" class="seg-btn" role="tab" aria-selected="false">原始 vs. 前處理後</button>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="diff-split">
+          <div class="heatmap-col">
+            <div class="grid-frame">
+              <div class="axis-corner" aria-hidden="true">r\c</div>
+              <div class="axis-cols" aria-hidden="true">
+                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              </div>
+              <div class="axis-rows" aria-hidden="true">
+                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              </div>
+              <div class="pixel-grid-wrap" style="background:#f8fafc;">
+                <div id="grid-heatmap" class="pixel-grid" role="grid" aria-label="像素差異熱圖 8×8 網格"></div>
+              </div>
+            </div>
+
+            <div class="heatmap-legend" aria-label="差異顏色尺度 0 到 16">
+              <div class="legend-bar" id="legend-bar"></div>
+              <div class="legend-ticks">
+                <span>0（無差異）</span>
+                <span>4</span>
+                <span>8</span>
+                <span>12</span>
+                <span>16（最大）</span>
+              </div>
+            </div>
+
+            <div class="heatmap-stats mono" id="heatmap-stats">
+              <span>最大差：0.00</span>
+              <span>平均差：0.00</span>
+              <span>差異格數：0 / 64</span>
+            </div>
+          </div>
+
+          <div class="inspector-col">
+            <h3 class="inspector-title">像素檢查器（點選任一網格像素即可檢視）</h3>
+
+            <div class="inspector-coords">
+              <div>
+                <div class="kv-label">像素座標 (row, column)</div>
+                <div class="kv-value" id="ins-coord">(3, 3)</div>
+              </div>
+              <div>
+                <div class="kv-label">一維陣列索引 (row × 8 + column)</div>
+                <div class="kv-value" id="ins-index">27</div>
+              </div>
+            </div>
+
+            <div class="inspector-pixels">
+              <div class="px-card">
+                <div class="kv-label">原始像素數值</div>
+                <div class="px-swatch-row">
+                  <span class="px-swatch" id="ins-sw-orig"></span>
+                  <span class="px-num" id="ins-val-orig">0</span>
+                </div>
+              </div>
+              <div class="px-card">
+                <div class="kv-label">變化後像素數值</div>
+                <div class="px-swatch-row">
+                  <span class="px-swatch" id="ins-sw-trans"></span>
+                  <span class="px-num" id="ins-val-trans">0</span>
+                </div>
+              </div>
+              <div class="px-card">
+                <div class="kv-label">前處理後像素數值</div>
+                <div class="px-swatch-row">
+                  <span class="px-swatch" id="ins-sw-proc"></span>
+                  <span class="px-num" id="ins-val-proc">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="diff-detail-table">
+                <thead>
+                  <tr>
+                    <th scope="col">比較項目</th>
+                    <th scope="col" class="num-col">有號差值 (比較 − 原始)</th>
+                    <th scope="col" class="num-col">絕對差值 |Δ|</th>
+                    <th scope="col" class="num-col">平方差 Δ²</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr id="ins-row-trans" class="active-row">
+                    <td>原始 vs. 變化後</td>
+                    <td class="num-col" id="ins-signed-trans">0</td>
+                    <td class="num-col" id="ins-abs-trans">0</td>
+                    <td class="num-col" id="ins-sq-trans">0</td>
+                  </tr>
+                  <tr id="ins-row-proc">
+                    <td>原始 vs. 前處理後</td>
+                    <td class="num-col" id="ins-signed-proc">0</td>
+                    <td class="num-col" id="ins-abs-proc">0</td>
+                    <td class="num-col" id="ins-sq-proc">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="hint-text" style="margin-top:0;">目前選取的像素會同步以薄荷綠框線標示於上方三張 8×8 影像與左側差異熱圖中。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C++ Data Export -->
+    <section id="export" class="panel" aria-label="C++ 資料匯出">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">C++ 資料匯出（Data Export）</h2>
+          <div class="section-sub">可直接複製貼上至 C++ 程式進行距離運算或影像處理練習</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="export-controls">
+          <div class="export-left">
+            <div class="segmented" role="group" aria-label="選擇匯出影像">
+              <button type="button" class="seg-btn active" data-exp-src="original">原始影像</button>
+              <button type="button" class="seg-btn" data-exp-src="transformed">變化後影像</button>
+              <button type="button" class="seg-btn" data-exp-src="processed">前處理後影像</button>
+            </div>
+            <div class="segmented" role="group" aria-label="選擇匯出格式">
+              <button type="button" class="seg-btn active" data-exp-fmt="matrix2d">8×8 二維矩陣</button>
+              <button type="button" class="seg-btn" data-exp-fmt="array1d">64 值一維陣列</button>
+              <button type="button" class="seg-btn" data-exp-fmt="cpp">C++ 陣列宣告格式</button>
+            </div>
+            <div class="segmented hidden" id="exp-cpp-dim-group" role="group" aria-label="C++ 宣告維度">
+              <button type="button" class="seg-btn active" data-exp-dim="1d">一維 [64]</button>
+              <button type="button" class="seg-btn" data-exp-dim="2d">二維 [8][8]</button>
+            </div>
+          </div>
+
+          <div class="export-right">
+            <label class="check-inline">
+              <input type="checkbox" id="exp-round-int" />
+              <span>四捨五入為 0～16 整數</span>
+            </label>
+            <span class="export-meta" id="exp-type-meta">型別：int</span>
+            <button type="button" id="btn-copy-export" class="btn btn-mint">一鍵複製</button>
+            <span class="copy-feedback" id="exp-copy-msg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <pre class="code-block"><code id="export-code"></code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>AI ARENA｜Image Processing Lab 影像實驗室</span>
+    <span>純瀏覽器端運算 · 可離線執行 · 預設數字為自製教學示意資料（0–16 灰階）</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. Built-in 8x8 Handwritten Grayscale Digits (0..16)
+            教學示意資料（自製 8×8 灰階範例，不使用外部圖片）
+         ===================================================================== */
+      const PRESET_DIGITS = {
+        0: [
+          0,  0,  5, 13, 13,  5,  0,  0,
+          0,  4, 15, 10,  9, 15,  3,  0,
+          0,  8, 13,  0,  0, 12,  7,  0,
+          0,  9, 12,  0,  0, 11,  8,  0,
+          0,  9, 12,  0,  0, 11,  8,  0,
+          0,  7, 13,  0,  0, 12,  6,  0,
+          0,  3, 15,  9,  9, 14,  2,  0,
+          0,  0,  5, 13, 13,  5,  0,  0
+        ],
+        1: [
+          0,  0,  0,  8, 15,  2,  0,  0,
+          0,  0,  6, 15, 16,  2,  0,  0,
+          0,  0,  9,  9, 16,  2,  0,  0,
+          0,  0,  0,  5, 16,  2,  0,  0,
+          0,  0,  0,  5, 16,  2,  0,  0,
+          0,  0,  0,  5, 16,  2,  0,  0,
+          0,  0,  0,  6, 16,  3,  0,  0,
+          0,  0,  5, 14, 16, 13,  4,  0
+        ],
+        2: [
+          0,  0,  7, 14, 14,  8,  0,  0,
+          0,  4, 15,  8,  7, 15,  4,  0,
+          0,  2,  7,  0,  0, 13,  6,  0,
+          0,  0,  0,  0,  5, 15,  3,  0,
+          0,  0,  0,  6, 15,  7,  0,  0,
+          0,  0,  7, 15,  7,  0,  0,  0,
+          0,  5, 16,  9,  4,  4,  3,  0,
+          0,  6, 16, 16, 15, 15, 11,  0
+        ],
+        3: [
+          0,  0,  8, 15, 15,  9,  0,  0,
+          0,  3, 12,  5,  6, 15,  4,  0,
+          0,  0,  0,  0,  4, 15,  3,  0,
+          0,  0,  2, 11, 16, 11,  0,  0,
+          0,  0,  0,  3, 10, 15,  4,  0,
+          0,  0,  0,  0,  2, 14,  6,  0,
+          0,  4, 13,  6,  7, 15,  4,  0,
+          0,  0,  8, 15, 14,  8,  0,  0
+        ],
+        4: [
+          0,  0,  0,  0,  8, 15,  2,  0,
+          0,  0,  0,  6, 15, 15,  2,  0,
+          0,  0,  5, 14,  7, 15,  2,  0,
+          0,  4, 14,  7,  1, 15,  2,  0,
+          0,  9, 16, 12, 12, 16,  7,  0,
+          0,  4,  9,  9,  9, 16,  5,  0,
+          0,  0,  0,  0,  2, 15,  2,  0,
+          0,  0,  0,  0,  2, 15,  2,  0
+        ],
+        5: [
+          0,  0, 13, 16, 16, 15,  8,  0,
+          0,  0, 15,  8,  5,  4,  2,  0,
+          0,  0, 15,  6,  0,  0,  0,  0,
+          0,  0, 14, 15, 15, 10,  1,  0,
+          0,  0,  4,  4,  6, 15,  6,  0,
+          0,  0,  0,  0,  2, 14,  7,  0,
+          0,  3, 11,  7,  8, 15,  4,  0,
+          0,  0,  7, 15, 14,  8,  0,  0
+        ],
+        6: [
+          0,  0,  2, 10, 14,  7,  0,  0,
+          0,  0, 11, 14,  6,  2,  0,  0,
+          0,  5, 15,  5,  0,  0,  0,  0,
+          0,  9, 15, 12, 13,  7,  0,  0,
+          0, 10, 15,  6,  6, 14,  4,  0,
+          0,  8, 14,  0,  0, 12,  7,  0,
+          0,  4, 15,  8,  8, 15,  4,  0,
+          0,  0,  6, 14, 14,  7,  0,  0
+        ],
+        7: [
+          0,  5, 15, 16, 16, 16, 10,  0,
+          0,  3,  9,  8,  9, 15,  8,  0,
+          0,  0,  0,  0,  6, 15,  3,  0,
+          0,  0,  0,  4, 14,  8,  0,  0,
+          0,  0,  2, 12, 12,  2,  0,  0,
+          0,  0,  6, 15,  6,  0,  0,  0,
+          0,  0,  9, 14,  3,  0,  0,  0,
+          0,  0, 10, 12,  1,  0,  0,  0
+        ],
+        8: [
+          0,  0,  6, 14, 14,  6,  0,  0,
+          0,  4, 15,  7,  7, 15,  4,  0,
+          0,  4, 14,  4,  4, 14,  4,  0,
+          0,  0,  8, 15, 15,  8,  0,  0,
+          0,  4, 14,  6,  6, 14,  4,  0,
+          0,  6, 14,  0,  0, 14,  6,  0,
+          0,  4, 15,  8,  8, 15,  4,  0,
+          0,  0,  6, 14, 14,  6,  0,  0
+        ],
+        9: [
+          0,  0,  7, 14, 14,  6,  0,  0,
+          0,  4, 15,  7,  8, 15,  4,  0,
+          0,  7, 12,  0,  0, 14,  8,  0,
+          0,  4, 14,  7,  8, 15,  9,  0,
+          0,  0,  7, 13, 13, 15,  7,  0,
+          0,  0,  0,  0,  3, 15,  5,  0,
+          0,  0,  3,  8, 13, 12,  1,  0,
+          0,  0,  7, 14, 10,  2,  0,  0
+        ]
+      };
+
+      const TRANSFORM_LABELS = {
+        brightness: '亮度變化',
+        contrast: '對比變化',
+        translation: '位置偏移',
+        rotation: '角度旋轉',
+        scaling: '影像縮放',
+        blur: '影像模糊',
+        noise: '脈衝雜訊',
+        occlusion: '局部遮擋'
+      };
+
+      const PREPROCESS_LABELS = {
+        normalize: '亮度正規化',
+        binarize: '二值化',
+        mean: '平均濾波',
+        median: '中值濾波',
+        center: '重心校正'
+      };
+
+      const BLUR_CONFIG = {
+        1: { name: '輕度 (Lv.1)', desc: '權重：[1,2,1 / 2,4,2 / 1,2,1] × 1 次（高斯加權）', passes: 1, kernel: [1,2,1, 2,4,2, 1,2,1] },
+        2: { name: '中度 (Lv.2)', desc: '權重：[1,1,1 / 1,1,1 / 1,1,1] × 1 次（均勻加權）', passes: 1, kernel: [1,1,1, 1,1,1, 1,1,1] },
+        3: { name: '重度 (Lv.3)', desc: '權重：[1,2,1 / 2,4,2 / 1,2,1] × 2 次（雙次高斯平滑）', passes: 2, kernel: [1,2,1, 2,4,2, 1,2,1] }
+      };
+
+      const SCENARIOS = {
+        brightness: {
+          title: '情境 1：亮度變化 × 正規化',
+          note: '原理解釋：將整體亮度調暗（×0.45）會使所有非零像素同步縮小，造成距離上升。Min-Max 正規化將影像的 [min, max] 線性拉伸回 [0, 16]，可補償線性亮度縮放；但若影像中同時存在極端亮點或暗點雜訊，拉伸效果會受到影響。',
+          apply: (s) => {
+            s.selectedDigit = 3;
+            s.mode = 'preset';
+            s.original = PRESET_DIGITS[3].slice();
+            s.isCustomEdited = false;
+            resetTransformsState(s);
+            s.transforms.brightness.enabled = true;
+            s.transforms.brightness.factor = 0.45;
+            s.preprocessOrder = ['normalize'];
+            s.showCentroid = false;
+          }
+        },
+        translation: {
+          title: '情境 2：位置偏移 × 重心校正',
+          note: '原理解釋：即使筆畫形狀相同，平移 1～2 格也會讓逐像素差值大幅增加。重心校正依亮度計算加權重心並平移回接近 (3.5, 3.5) 以對齊位置；但已被邊界裁切的像素無法復原，且不同寫法的自然重心亦可能略有差異。',
+          apply: (s) => {
+            s.selectedDigit = 1;
+            s.mode = 'preset';
+            s.original = PRESET_DIGITS[1].slice();
+            s.isCustomEdited = false;
+            resetTransformsState(s);
+            s.transforms.translation.enabled = true;
+            s.transforms.translation.dx = -2;
+            s.transforms.translation.dy = 0;
+            s.preprocessOrder = ['center'];
+            s.showCentroid = true;
+          }
+        },
+        noise: {
+          title: '情境 3：脈衝雜訊 × 中值濾波',
+          note: '原理解釋：脈衝雜訊（Salt-and-Pepper）會在隨機位置產生 0 或 16 的極端值，顯著拉高距離。中值濾波以 3×3 鄰域中位數取代中心值，通常能抑制孤立極端點，但在低解析度 8×8 影像上也可能讓細筆畫或轉角略微平滑；可改勾平均濾波做對照。',
+          apply: (s) => {
+            s.selectedDigit = 7;
+            s.mode = 'preset';
+            s.original = PRESET_DIGITS[7].slice();
+            s.isCustomEdited = false;
+            resetTransformsState(s);
+            s.transforms.noise.enabled = true;
+            s.transforms.noise.ratio = 25;
+            s.transforms.noise.seed = 1042;
+            s.preprocessOrder = ['median'];
+            s.showCentroid = false;
+          }
+        },
+        blur: {
+          title: '情境 4：影像模糊 × 二值化',
+          note: '原理解釋：模糊會把筆畫亮度分散至周圍背景像素。二值化透過門檻值 T 將像素區分為 0 與 16，可清除背景微弱暈開（例如使曼哈頓距離下降），但也可能因失去灰階過渡而使部分邊緣差值放大（例如歐氏或切比雪夫距離上升）；試著拖曳 T 觀察變化。',
+          apply: (s) => {
+            s.selectedDigit = 4;
+            s.mode = 'preset';
+            s.original = PRESET_DIGITS[4].slice();
+            s.isCustomEdited = false;
+            resetTransformsState(s);
+            s.transforms.blur.enabled = true;
+            s.transforms.blur.level = 2;
+            s.preprocessOrder = ['binarize'];
+            s.binarizeThreshold = 7;
+            s.showCentroid = false;
+          }
+        },
+        mixed: {
+          title: '情境 5：混合干擾 × 自由選擇前處理',
+          note: '原理解釋：真實影像常同時面臨變暗、偏移、輕微模糊與雜訊。此情境刻意不預選前處理方法，請自由勾選多種前處理並使用 ↑ / ↓ 改變執行順序，觀察不同組合對四種距離指標的影響（不同組合各有取捨）。',
+          apply: (s) => {
+            s.selectedDigit = 8;
+            s.mode = 'preset';
+            s.original = PRESET_DIGITS[8].slice();
+            s.isCustomEdited = false;
+            resetTransformsState(s);
+            s.transforms.brightness.enabled = true;
+            s.transforms.brightness.factor = 0.65;
+            s.transforms.translation.enabled = true;
+            s.transforms.translation.dx = 1;
+            s.transforms.translation.dy = 0;
+            s.transforms.blur.enabled = true;
+            s.transforms.blur.level = 1;
+            s.transforms.noise.enabled = true;
+            s.transforms.noise.ratio = 12;
+            s.transforms.noise.seed = 4093;
+            s.preprocessOrder = [];
+            s.showCentroid = true;
+          }
+        }
+      };
+
+      /* =====================================================================
+         2. Application State
+         ===================================================================== */
+      function createDefaultTransforms() {
+        return {
+          brightness:  { enabled: false, factor: 1.0 },
+          contrast:    { enabled: false, factor: 1.0 },
+          translation: { enabled: false, dx: 0, dy: 0 },
+          rotation:    { enabled: false, angle: 0 },
+          scaling:     { enabled: false, factor: 1.0 },
+          blur:        { enabled: false, level: 1 },
+          noise:       { enabled: false, ratio: 12, seed: 1042 },
+          occlusion:   { enabled: false, row: 2, col: 2, width: 3, height: 3 }
+        };
+      }
+
+      function resetTransformsState(s) {
+        const currentSeed = s.transforms ? s.transforms.noise.seed : 1042;
+        s.transforms = createDefaultTransforms();
+        s.transforms.noise.seed = currentSeed;
+      }
+
+      function createInitialState() {
+        return {
+          mode: 'preset', // 'preset' | 'draw'
+          selectedDigit: 3,
+          isCustomEdited: false,
+          original: PRESET_DIGITS[3].slice(),
+          brushValue: 16,
+          eraser: false,
+          showValues: true,
+          showCentroid: false,
+          activeScenario: null,
+          transforms: createDefaultTransforms(),
+          preprocessOrder: [], // ordered array of 'normalize'|'binarize'|'mean'|'median'|'center'
+          binarizeThreshold: 8,
+          heatmapTarget: 'transformed', // 'transformed' | 'processed'
+          selectedPixel: { row: 3, col: 3 },
+          exportSource: 'original', // 'original' | 'transformed' | 'processed'
+          exportFormat: 'matrix2d', // 'matrix2d' | 'array1d' | 'cpp'
+          exportCppDim: '1d',       // '1d' | '2d'
+          exportRoundInt: false
+        };
+      }
+
+      let state = createInitialState();
+
+      // Computed pipeline outputs (single source of truth)
+      let computed = {
+        original: new Array(64).fill(0),
+        transformed: new Array(64).fill(0),
+        processed: new Array(64).fill(0),
+        normInfo: null,
+        centerInfo: null,
+        centroids: { original: null, transformed: null, processed: null }
+      };
+
+      /* =====================================================================
+         3. Pure Mathematical & Image Processing Functions
+         ===================================================================== */
+      function snap(v) {
+        let c = Math.max(0, Math.min(16, v));
+        const r = Math.round(c);
+        if (Math.abs(c - r) < 1e-9) c = r;
+        return c === 0 ? 0 : c; // avoid -0
+      }
+
+      function isExactInt(v) {
+        return Math.abs(v - Math.round(v)) < 1e-6;
+      }
+
+      function hasDecimals(arr) {
+        for (let i = 0; i < arr.length; i++) {
+          if (!isExactInt(arr[i])) return true;
+        }
+        return false;
+      }
+
+      function getMinMax(arr) {
+        let mn = arr[0], mx = arr[0];
+        for (let i = 1; i < arr.length; i++) {
+          if (arr[i] < mn) mn = arr[i];
+          if (arr[i] > mx) mx = arr[i];
+        }
+        return { min: mn, max: mx };
+      }
+
+      function computeCentroid(arr) {
+        let sum = 0, sumX = 0, sumY = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const v = arr[r * 8 + c];
+            sum += v;
+            sumX += c * v;
+            sumY += r * v;
+          }
+        }
+        if (sum <= 1e-12) return null;
+        return { cx: sumX / sum, cy: sumY / sum, sum };
+      }
+
+      // Deterministic PRNG (Mulberry32)
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Build deterministic shuffled indices & salt/pepper values from fixed seed
+      function getNoisePattern(seed) {
+        const rng = mulberry32(seed);
+        const indices = [];
+        for (let i = 0; i < 64; i++) indices.push(i);
+        for (let i = 63; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
+        }
+        const polarities = new Array(64);
+        for (let i = 0; i < 64; i++) {
+          polarities[i] = rng() < 0.5 ? 0 : 16;
+        }
+        return { indices, polarities };
+      }
+
+      function sampleBilinear(grid, x, y) {
+        // Out of bounds samples treated as 0 (no wrap-around)
+        if (x <= -1 || x >= 8 || y <= -1 || y >= 8) return 0;
+        const x0 = Math.floor(x);
+        const y0 = Math.floor(y);
+        const fx = x - x0;
+        const fy = y - y0;
+
+        function px(c, r) {
+          return (r >= 0 && r < 8 && c >= 0 && c < 8) ? grid[r * 8 + c] : 0;
+        }
+
+        const v00 = px(x0, y0);
+        const v10 = px(x0 + 1, y0);
+        const v01 = px(x0, y0 + 1);
+        const v11 = px(x0 + 1, y0 + 1);
+
+        return (
+          v00 * (1 - fx) * (1 - fy) +
+          v10 * fx * (1 - fy) +
+          v01 * (1 - fx) * fy +
+          v11 * fx * fy
+        );
+      }
+
+      function applyBrightness(src, factor) {
+        const out = new Array(64);
+        for (let i = 0; i < 64; i++) out[i] = snap(src[i] * factor);
+        return out;
+      }
+
+      function applyContrast(src, factor) {
+        const out = new Array(64);
+        for (let i = 0; i < 64; i++) out[i] = snap((src[i] - 8) * factor + 8);
+        return out;
+      }
+
+      function applyTranslation(src, dx, dy) {
+        const out = new Array(64).fill(0);
+        for (let r = 0; r < 8; r++) {
+          const sr = r - dy;
+          if (sr < 0 || sr >= 8) continue;
+          for (let c = 0; c < 8; c++) {
+            const sc = c - dx;
+            if (sc < 0 || sc >= 8) continue;
+            out[r * 8 + c] = src[sr * 8 + sc];
+          }
+        }
+        return out;
+      }
+
+      function applyRotation(src, angleDeg) {
+        if (angleDeg === 0) return src.slice();
+        const out = new Array(64);
+        const rad = (angleDeg * Math.PI) / 180;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad);
+        const center = 3.5;
+
+        for (let r = 0; r < 8; r++) {
+          const dy = r - center;
+          for (let c = 0; c < 8; c++) {
+            const dx = c - center;
+            // Inverse mapping for clockwise rotation in screen coords (y down)
+            const sx = dx * cosA + dy * sinA + center;
+            const sy = -dx * sinA + dy * cosA + center;
+            out[r * 8 + c] = snap(sampleBilinear(src, sx, sy));
+          }
+        }
+        return out;
+      }
+
+      function applyScaling(src, factor) {
+        if (Math.abs(factor - 1) < 1e-9) return src.slice();
+        const out = new Array(64);
+        const center = 3.5;
+        for (let r = 0; r < 8; r++) {
+          const sy = (r - center) / factor + center;
+          for (let c = 0; c < 8; c++) {
+            const sx = (c - center) / factor + center;
+            out[r * 8 + c] = snap(sampleBilinear(src, sx, sy));
+          }
+        }
+        return out;
+      }
+
+      function applyWeightedKernel3x3(src, kernel) {
+        const out = new Array(64);
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            let wSum = 0;
+            let vSum = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              const nr = r + dr;
+              if (nr < 0 || nr >= 8) continue;
+              for (let dc = -1; dc <= 1; dc++) {
+                const nc = c + dc;
+                if (nc < 0 || nc >= 8) continue;
+                const w = kernel[(dr + 1) * 3 + (dc + 1)];
+                wSum += w;
+                vSum += src[nr * 8 + nc] * w;
+              }
+            }
+            out[r * 8 + c] = snap(wSum > 0 ? vSum / wSum : 0);
+          }
+        }
+        return out;
+      }
+
+      function applyBlur(src, level) {
+        const cfg = BLUR_CONFIG[level] || BLUR_CONFIG[1];
+        let cur = src.slice();
+        for (let p = 0; p < cfg.passes; p++) {
+          cur = applyWeightedKernel3x3(cur, cfg.kernel);
+        }
+        return cur;
+      }
+
+      function applySaltAndPepper(src, ratioPercent, seed) {
+        const out = src.slice();
+        const count = Math.round((64 * ratioPercent) / 100);
+        if (count <= 0) return out;
+        const pattern = getNoisePattern(seed);
+        for (let k = 0; k < count; k++) {
+          const idx = pattern.indices[k];
+          out[idx] = pattern.polarities[k];
+        }
+        return out;
+      }
+
+      function applyOcclusion(src, row, col, width, height) {
+        const out = src.slice();
+        const rEnd = Math.min(8, row + height);
+        const cEnd = Math.min(8, col + width);
+        for (let r = row; r < rEnd; r++) {
+          for (let c = col; c < cEnd; c++) {
+            out[r * 8 + c] = 0;
+          }
+        }
+        return out;
+      }
+
+      // ---- Preprocessing Functions ----
+      function ppNormalize(src) {
+        const { min, max } = getMinMax(src);
+        const out = new Array(64);
+        if (Math.abs(max - min) < 1e-12) {
+          out.fill(0);
+          return { data: out, beforeMin: min, beforeMax: max, afterMin: 0, afterMax: 0, zeroRange: true };
+        }
+        const span = max - min;
+        for (let i = 0; i < 64; i++) {
+          out[i] = snap((16 * (src[i] - min)) / span);
+        }
+        const after = getMinMax(out);
+        return { data: out, beforeMin: min, beforeMax: max, afterMin: after.min, afterMax: after.max, zeroRange: false };
+      }
+
+      function ppBinarize(src, threshold) {
+        const out = new Array(64);
+        for (let i = 0; i < 64; i++) {
+          out[i] = src[i] >= threshold ? 16 : 0;
+        }
+        return out;
+      }
+
+      function ppMeanFilter(src) {
+        const out = new Array(64);
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            let sum = 0;
+            let count = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              const nr = r + dr;
+              if (nr < 0 || nr >= 8) continue;
+              for (let dc = -1; dc <= 1; dc++) {
+                const nc = c + dc;
+                if (nc < 0 || nc >= 8) continue;
+                sum += src[nr * 8 + nc];
+                count++;
+              }
+            }
+            out[r * 8 + c] = snap(sum / count);
+          }
+        }
+        return out;
+      }
+
+      function ppMedianFilter(src) {
+        const out = new Array(64);
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const vals = [];
+            for (let dr = -1; dr <= 1; dr++) {
+              const nr = r + dr;
+              if (nr < 0 || nr >= 8) continue;
+              for (let dc = -1; dc <= 1; dc++) {
+                const nc = c + dc;
+                if (nc < 0 || nc >= 8) continue;
+                vals.push(src[nr * 8 + nc]);
+              }
+            }
+            vals.sort((a, b) => a - b);
+            const mid = Math.floor(vals.length / 2);
+            const med = vals.length % 2 === 1 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+            out[r * 8 + c] = snap(med);
+          }
+        }
+        return out;
+      }
+
+      function ppCentering(src) {
+        const before = computeCentroid(src);
+        if (!before) {
+          return { data: src.slice(), before: null, after: null, dx: 0, dy: 0, zeroSum: true };
+        }
+        const dx = Math.round(3.5 - before.cx);
+        const dy = Math.round(3.5 - before.cy);
+        const shifted = applyTranslation(src, dx, dy);
+        const after = computeCentroid(shifted);
+        return { data: shifted, before, after, dx, dy, zeroSum: false };
+      }
+
+      // ---- Distance Metrics ----
+      function computeDistances(a, b) {
+        let manhattan = 0;
+        let sqEuclid = 0;
+        let chebyshev = 0;
+        for (let i = 0; i < 64; i++) {
+          const d = Math.abs(a[i] - b[i]);
+          manhattan += d;
+          sqEuclid += d * d;
+          if (d > chebyshev) chebyshev = d;
+        }
+        return {
+          manhattan,
+          euclidean: Math.sqrt(sqEuclid),
+          sqEuclidean: sqEuclid,
+          chebyshev
+        };
+      }
+
+      // ---- Color Mapping ----
+      function grayColor(v) {
+        const g = Math.round((Math.max(0, Math.min(16, v)) / 16) * 255);
+        return `rgb(${g}, ${g}, ${g})`;
+      }
+
+      function grayTextColor(v) {
+        return v >= 8.5 ? '#0f172a' : '#f8fafc';
+      }
+
+      // Fixed 0..16 Heatmap scale: pale slate-white -> lavender -> royal purple -> deep indigo-violet
+      const HEATMAP_STOPS = [
+        { t: 0.00, r: 248, g: 250, b: 252 }, // #f8fafc (0)
+        { t: 0.25, r: 221, g: 214, b: 254 }, // #ddd6fe (4)
+        { t: 0.50, r: 167, g: 139, b: 250 }, // #a78bfa (8)
+        { t: 0.75, r: 109, g: 40,  b: 217 }, // #6d28d9 (12)
+        { t: 1.00, r: 46,  g: 16,  b: 101 }  // #2e1065 (16)
+      ];
+
+      function heatmapColor(diff) {
+        const t = Math.max(0, Math.min(1, diff / 16));
+        for (let i = 0; i < HEATMAP_STOPS.length - 1; i++) {
+          const s0 = HEATMAP_STOPS[i];
+          const s1 = HEATMAP_STOPS[i + 1];
+          if (t >= s0.t && t <= s1.t) {
+            const local = (t - s0.t) / (s1.t - s0.t);
+            const r = Math.round(s0.r + (s1.r - s0.r) * local);
+            const g = Math.round(s0.g + (s1.g - s0.g) * local);
+            const b = Math.round(s0.b + (s1.b - s0.b) * local);
+            return `rgb(${r}, ${g}, ${b})`;
+          }
+        }
+        return 'rgb(46, 16, 101)';
+      }
+
+      function heatmapTextColor(diff) {
+        return diff >= 8.2 ? '#f8fafc' : '#1e1b4b';
+      }
+
+      // ---- Formatting Helpers ----
+      function fmtCell(v) {
+        if (isExactInt(v)) return String(Math.round(v));
+        return v.toFixed(1);
+      }
+
+      function fmtExact(v) {
+        if (isExactInt(v)) return String(Math.round(v));
+        return v.toFixed(2);
+      }
+
+      function fmtDist(v) {
+        return v.toFixed(2);
+      }
+
+      function fmtSigned(v) {
+        if (Math.abs(v) < 1e-6) return '0';
+        const sign = v > 0 ? '+' : '−';
+        const abs = Math.abs(v);
+        return sign + (isExactInt(abs) ? String(Math.round(abs)) : abs.toFixed(2));
+      }
+
+      function fmtCoord(cent) {
+        if (!cent) return '無（總亮度 0）';
+        return `(${cent.cx.toFixed(2)}, ${cent.cy.toFixed(2)})`;
+      }
+
+      /* =====================================================================
+         4. Pipeline Execution
+         ===================================================================== */
+      function runPipeline() {
+        const orig = state.original.map(snap);
+        const t = state.transforms;
+
+        // Fixed, deterministic transformation pipeline order
+        let cur = orig.slice();
+        const activeTransforms = [];
+
+        if (t.brightness.enabled) {
+          cur = applyBrightness(cur, t.brightness.factor);
+          activeTransforms.push('brightness');
+        }
+        if (t.contrast.enabled) {
+          cur = applyContrast(cur, t.contrast.factor);
+          activeTransforms.push('contrast');
+        }
+        if (t.translation.enabled) {
+          cur = applyTranslation(cur, t.translation.dx, t.translation.dy);
+          activeTransforms.push('translation');
+        }
+        if (t.rotation.enabled) {
+          cur = applyRotation(cur, t.rotation.angle);
+          activeTransforms.push('rotation');
+        }
+        if (t.scaling.enabled) {
+          cur = applyScaling(cur, t.scaling.factor);
+          activeTransforms.push('scaling');
+        }
+        if (t.blur.enabled) {
+          cur = applyBlur(cur, t.blur.level);
+          activeTransforms.push('blur');
+        }
+        if (t.noise.enabled) {
+          cur = applySaltAndPepper(cur, t.noise.ratio, t.noise.seed);
+          activeTransforms.push('noise');
+        }
+        if (t.occlusion.enabled) {
+          cur = applyOcclusion(cur, t.occlusion.row, t.occlusion.col, t.occlusion.width, t.occlusion.height);
+          activeTransforms.push('occlusion');
+        }
+
+        const trans = cur.slice();
+
+        // User-ordered preprocessing pipeline
+        let proc = trans.slice();
+        let normInfo = null;
+        let centerInfo = null;
+
+        for (let i = 0; i < state.preprocessOrder.length; i++) {
+          const step = state.preprocessOrder[i];
+          if (step === 'normalize') {
+            const res = ppNormalize(proc);
+            proc = res.data;
+            normInfo = res;
+          } else if (step === 'binarize') {
+            proc = ppBinarize(proc, state.binarizeThreshold);
+          } else if (step === 'mean') {
+            proc = ppMeanFilter(proc);
+          } else if (step === 'median') {
+            proc = ppMedianFilter(proc);
+          } else if (step === 'center') {
+            const res = ppCentering(proc);
+            proc = res.data;
+            centerInfo = res;
+          }
+        }
+
+        computed = {
+          original: orig,
+          transformed: trans,
+          processed: proc,
+          activeTransforms,
+          normInfo,
+          centerInfo,
+          centroids: {
+            original: computeCentroid(orig),
+            transformed: computeCentroid(trans),
+            processed: computeCentroid(proc)
+          }
+        };
+      }
+
+      /* =====================================================================
+         5. DOM References & Grid Initialization
+         ===================================================================== */
+      const gridEls = {
+        original: document.getElementById('grid-original'),
+        transformed: document.getElementById('grid-transformed'),
+        processed: document.getElementById('grid-processed'),
+        heatmap: document.getElementById('grid-heatmap')
+      };
+
+      const cellMap = {
+        original: [],
+        transformed: [],
+        processed: [],
+        heatmap: []
+      };
+
+      function buildPixelGrid(key) {
+        const container = gridEls[key];
+        const frag = document.createDocumentFragment();
+        const cells = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const idx = r * 8 + c;
+            const cell = document.createElement('div');
+            cell.className = 'pixel-cell';
+            cell.setAttribute('role', 'gridcell');
+            cell.setAttribute('tabindex', '0');
+            cell.dataset.grid = key;
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+            cell.dataset.idx = String(idx);
+            frag.appendChild(cell);
+            cells.push(cell);
+          }
+        }
+        container.appendChild(frag);
+        cellMap[key] = cells;
+      }
+
+      function buildDigitPicker() {
+        const container = document.getElementById('digit-picker');
+        const frag = document.createDocumentFragment();
+        for (let d = 0; d <= 9; d++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'digit-btn';
+          btn.dataset.digit = String(d);
+          btn.setAttribute('aria-label', `預設數字 ${d}`);
+
+          const cv = document.createElement('canvas');
+          cv.width = 8;
+          cv.height = 8;
+          const ctx = cv.getContext('2d');
+          const img = ctx.createImageData(8, 8);
+          const arr = PRESET_DIGITS[d];
+          for (let i = 0; i < 64; i++) {
+            const g = Math.round((arr[i] / 16) * 255);
+            img.data[i * 4] = g;
+            img.data[i * 4 + 1] = g;
+            img.data[i * 4 + 2] = g;
+            img.data[i * 4 + 3] = 255;
+          }
+          ctx.putImageData(img, 0, 0);
+
+          const lbl = document.createElement('span');
+          lbl.textContent = String(d);
+
+          btn.appendChild(cv);
+          btn.appendChild(lbl);
+          frag.appendChild(btn);
+        }
+        container.appendChild(frag);
+      }
+
+      function buildLegendBar() {
+        const bar = document.getElementById('legend-bar');
+        const frag = document.createDocumentFragment();
+        for (let v = 0; v <= 16; v++) {
+          const seg = document.createElement('span');
+          seg.style.backgroundColor = heatmapColor(v);
+          frag.appendChild(seg);
+        }
+        bar.appendChild(frag);
+      }
+
+      /* =====================================================================
+         6. Rendering Functions
+         ===================================================================== */
+      function renderGrayGrid(key, arr) {
+        const cells = cellMap[key];
+        const selIdx = state.selectedPixel.row * 8 + state.selectedPixel.col;
+        const showVal = state.showValues;
+
+        for (let i = 0; i < 64; i++) {
+          const v = arr[i];
+          const cell = cells[i];
+          const txt = fmtCell(v);
+          const dec = !isExactInt(v);
+
+          cell.style.backgroundColor = grayColor(v);
+          cell.style.color = grayTextColor(v);
+          cell.textContent = txt;
+          cell.classList.toggle('hide-val', !showVal);
+          cell.classList.toggle('has-decimal', dec);
+          cell.classList.toggle('selected', i === selIdx);
+        }
+      }
+
+      function renderCentroidOverlay(svgId, cent) {
+        const svg = document.getElementById(svgId);
+        if (!state.showCentroid || !cent) {
+          svg.classList.remove('visible');
+          svg.innerHTML = '';
+          return;
+        }
+        // Cell centers lie at (c + 0.5, r + 0.5) in [0, 8] viewBox
+        const x = cent.cx + 0.5;
+        const y = cent.cy + 0.5;
+        // Reference target center (3.5, 3.5) -> (4.0, 4.0)
+        svg.classList.add('visible');
+        svg.innerHTML =
+          `<line x1="4" y1="0" x2="4" y2="8" stroke="rgba(255,255,255,0.28)" stroke-width="0.06" stroke-dasharray="0.2 0.2" />` +
+          `<line x1="0" y1="4" x2="8" y2="4" stroke="rgba(255,255,255,0.28)" stroke-width="0.06" stroke-dasharray="0.2 0.2" />` +
+          `<line x1="${x - 0.55}" y1="${y}" x2="${x + 0.55}" y2="${y}" stroke="#0f1f3d" stroke-width="0.20" />` +
+          `<line x1="${x}" y1="${y - 0.55}" x2="${x}" y2="${y + 0.55}" stroke="#0f1f3d" stroke-width="0.20" />` +
+          `<line x1="${x - 0.5}" y1="${y}" x2="${x + 0.5}" y2="${y}" stroke="#2dd4bf" stroke-width="0.10" />` +
+          `<line x1="${x}" y1="${y - 0.5}" x2="${x}" y2="${y + 0.5}" stroke="#2dd4bf" stroke-width="0.10" />` +
+          `<circle cx="${x}" cy="${y}" r="0.20" fill="#2dd4bf" stroke="#0f1f3d" stroke-width="0.07" />`;
+      }
+
+      function renderHeatmap() {
+        const targetArr = state.heatmapTarget === 'transformed' ? computed.transformed : computed.processed;
+        const orig = computed.original;
+        const cells = cellMap.heatmap;
+        const selIdx = state.selectedPixel.row * 8 + state.selectedPixel.col;
+        const showVal = state.showValues;
+
+        let maxDiff = 0;
+        let sumDiff = 0;
+        let changedCount = 0;
+
+        for (let i = 0; i < 64; i++) {
+          const d = Math.abs(orig[i] - targetArr[i]);
+          if (d > maxDiff) maxDiff = d;
+          sumDiff += d;
+          if (d > 1e-6) changedCount++;
+
+          const cell = cells[i];
+          const dec = !isExactInt(d);
+          cell.style.backgroundColor = heatmapColor(d);
+          cell.style.color = heatmapTextColor(d);
+          cell.textContent = fmtCell(d);
+          cell.classList.toggle('hide-val', !showVal);
+          cell.classList.toggle('has-decimal', dec);
+          cell.classList.toggle('selected', i === selIdx);
+        }
+
+        document.getElementById('heatmap-stats').innerHTML =
+          `<span>最大差：${maxDiff.toFixed(2)}</span>` +
+          `<span>平均差：${(sumDiff / 64).toFixed(2)}</span>` +
+          `<span>差異格數：${changedCount} / 64</span>`;
+
+        document.getElementById('hm-tab-trans').classList.toggle('active', state.heatmapTarget === 'transformed');
+        document.getElementById('hm-tab-trans').setAttribute('aria-selected', String(state.heatmapTarget === 'transformed'));
+        document.getElementById('hm-tab-proc').classList.toggle('active', state.heatmapTarget === 'processed');
+        document.getElementById('hm-tab-proc').setAttribute('aria-selected', String(state.heatmapTarget === 'processed'));
+      }
+
+      function renderInspector() {
+        const { row, col } = state.selectedPixel;
+        const idx = row * 8 + col;
+        const vo = computed.original[idx];
+        const vt = computed.transformed[idx];
+        const vp = computed.processed[idx];
+
+        document.getElementById('ins-coord').textContent = `(${row}, ${col})`;
+        document.getElementById('ins-index').textContent = `${idx}`;
+
+        document.getElementById('ins-sw-orig').style.backgroundColor = grayColor(vo);
+        document.getElementById('ins-sw-trans').style.backgroundColor = grayColor(vt);
+        document.getElementById('ins-sw-proc').style.backgroundColor = grayColor(vp);
+
+        document.getElementById('ins-val-orig').textContent = fmtExact(vo);
+        document.getElementById('ins-val-trans').textContent = fmtExact(vt);
+        document.getElementById('ins-val-proc').textContent = fmtExact(vp);
+
+        const dt = vt - vo;
+        const dp = vp - vo;
+
+        document.getElementById('ins-signed-trans').textContent = fmtSigned(dt);
+        document.getElementById('ins-abs-trans').textContent = fmtExact(Math.abs(dt));
+        document.getElementById('ins-sq-trans').textContent = fmtExact(dt * dt);
+
+        document.getElementById('ins-signed-proc').textContent = fmtSigned(dp);
+        document.getElementById('ins-abs-proc').textContent = fmtExact(Math.abs(dp));
+        document.getElementById('ins-sq-proc').textContent = fmtExact(dp * dp);
+
+        document.getElementById('ins-row-trans').classList.toggle('active-row', state.heatmapTarget === 'transformed');
+        document.getElementById('ins-row-proc').classList.toggle('active-row', state.heatmapTarget === 'processed');
+      }
+
+      function renderDistanceTable() {
+        const dTrans = computeDistances(computed.original, computed.transformed);
+        const dProc = computeDistances(computed.original, computed.processed);
+
+        const rows = [
+          {
+            name: '曼哈頓距離',
+            en: 'Manhattan Distance (L1)',
+            formula: 'Σ |aᵢ − bᵢ|',
+            t: dTrans.manhattan,
+            p: dProc.manhattan
+          },
+          {
+            name: '歐氏距離',
+            en: 'Euclidean Distance (L2)',
+            formula: '√( Σ (aᵢ − bᵢ)² )',
+            t: dTrans.euclidean,
+            p: dProc.euclidean
+          },
+          {
+            name: '平方歐氏距離',
+            en: 'Squared Euclidean Distance (L2²)',
+            formula: 'Σ (aᵢ − bᵢ)²',
+            t: dTrans.sqEuclidean,
+            p: dProc.sqEuclidean
+          },
+          {
+            name: '切比雪夫距離',
+            en: 'Chebyshev Distance (L∞)',
+            formula: 'max |aᵢ − bᵢ|',
+            t: dTrans.chebyshev,
+            p: dProc.chebyshev
+          }
+        ];
+
+        const tbody = document.getElementById('distance-tbody');
+        let html = '';
+        for (const r of rows) {
+          const delta = r.p - r.t;
+          let cls = 'delta-same';
+          let text = '— 0.00';
+          let pctText = '(無變化)';
+
+          if (delta < -1e-6) {
+            cls = 'delta-down';
+            text = `▼ ${delta.toFixed(2)}`;
+            pctText = r.t > 1e-6 ? `(${((delta / r.t) * 100).toFixed(1)}%)` : '';
+          } else if (delta > 1e-6) {
+            cls = 'delta-up';
+            text = `▲ +${delta.toFixed(2)}`;
+            pctText = r.t > 1e-6 ? `(+${((delta / r.t) * 100).toFixed(1)}%)` : '';
+          }
+
+          html += `
+            <tr>
+              <td>
+                <span class="metric-name">${r.name}</span>
+                <span class="metric-en">${r.en}</span>
+                <span class="metric-formula">${r.formula}</span>
+              </td>
+              <td class="num-col"><span class="dist-val">${fmtDist(r.t)}</span></td>
+              <td class="num-col"><span class="dist-val">${fmtDist(r.p)}</span></td>
+              <td class="num-col">
+                <span class="${cls}">${text}<span class="delta-pct">${pctText}</span></span>
+              </td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = html;
+      }
+
+      function formatExportData(arr, sourceKey, format, cppDim, roundInt) {
+        const useInt = roundInt || !hasDecimals(arr);
+        const vals = arr.map((v) => {
+          if (useInt) return Math.round(snap(v));
+          return snap(v);
+        });
+
+        const formatted = vals.map((v) => {
+          if (useInt) return String(v).padStart(2, ' ');
+          return v.toFixed(2).padStart(5, ' ');
+        });
+
+        const varNames = {
+          original: 'originalImage',
+          transformed: 'transformedImage',
+          processed: 'processedImage'
+        };
+        const varName = varNames[sourceKey] || 'imageData';
+        const cType = useInt ? 'int' : 'double';
+
+        let code = '';
+        if (format === 'matrix2d') {
+          const lines = [];
+          for (let r = 0; r < 8; r++) {
+            lines.push(formatted.slice(r * 8, r * 8 + 8).join(', '));
+          }
+          code = lines.join('\n');
+        } else if (format === 'array1d') {
+          code = vals.map((v) => (useInt ? String(v) : v.toFixed(2))).join(', ');
+        } else {
+          // C++ array declaration format
+          if (cppDim === '1d') {
+            const lines = [];
+            for (let r = 0; r < 8; r++) {
+              const rowStr = formatted.slice(r * 8, r * 8 + 8).join(', ');
+              lines.push(`  ${rowStr}${r < 7 ? ',' : ''}`);
+            }
+            code = `const ${cType} ${varName}[64] = {\n${lines.join('\n')}\n};`;
+          } else {
+            const lines = [];
+            for (let r = 0; r < 8; r++) {
+              const rowStr = formatted.slice(r * 8, r * 8 + 8).join(', ');
+              lines.push(`  { ${rowStr} }${r < 7 ? ',' : ''}`);
+            }
+            code = `const ${cType} ${varName}[8][8] = {\n${lines.join('\n')}\n};`;
+          }
+        }
+
+        return { code, cType, useInt, rounded: roundInt && hasDecimals(arr) };
+      }
+
+      function renderExport() {
+        const arr = computed[state.exportSource];
+        const res = formatExportData(
+          arr,
+          state.exportSource,
+          state.exportFormat,
+          state.exportCppDim,
+          state.exportRoundInt
+        );
+
+        document.getElementById('export-code').textContent = res.code;
+
+        let meta = `型別：${res.cType}`;
+        if (!res.useInt) {
+          meta += '（含小數，保留 2 位）';
+        } else if (res.rounded) {
+          meta += '（已四捨五入為 0–16 整數）';
+        }
+        document.getElementById('exp-type-meta').textContent = meta;
+
+        document.getElementById('exp-cpp-dim-group').classList.toggle('hidden', state.exportFormat !== 'cpp');
+
+        document.querySelectorAll('[data-exp-src]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.expSrc === state.exportSource);
+        });
+        document.querySelectorAll('[data-exp-fmt]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.expFmt === state.exportFormat);
+        });
+        document.querySelectorAll('[data-exp-dim]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.expDim === state.exportCppDim);
+        });
+        document.getElementById('exp-round-int').checked = state.exportRoundInt;
+      }
+
+      function renderMetaAndControls() {
+        // Global display toggles
+        document.getElementById('toggle-values').checked = state.showValues;
+        document.getElementById('toggle-centroid').checked = state.showCentroid;
+        document.getElementById('toggle-centroid-sub').checked = state.showCentroid;
+
+        // Scenario buttons
+        document.querySelectorAll('.scenario-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.scenario === state.activeScenario);
+        });
+        const noteEl = document.getElementById('scenario-note');
+        if (state.activeScenario && SCENARIOS[state.activeScenario]) {
+          const sc = SCENARIOS[state.activeScenario];
+          noteEl.innerHTML = `<strong>${sc.title}</strong><span>${sc.note}</span>`;
+        } else {
+          noteEl.innerHTML = `<strong>實驗提示</strong><span>灰階範圍 0（黑）～ 16（白）。可點選上方快速實驗情境，或直接在三欄中調整原始影像、影像變化與前處理組合，即時觀察距離與像素差異。</span>`;
+        }
+
+        // Column header metadata
+        const mmO = getMinMax(computed.original);
+        const mmT = getMinMax(computed.transformed);
+        const mmP = getMinMax(computed.processed);
+        document.getElementById('meta-original').textContent =
+          `範圍 ${fmtExact(mmO.min)}–${fmtExact(mmO.max)} · 重心 ${fmtCoord(computed.centroids.original)}`;
+        document.getElementById('meta-transformed').textContent =
+          `範圍 ${fmtExact(mmT.min)}–${fmtExact(mmT.max)} · 重心 ${fmtCoord(computed.centroids.transformed)}`;
+        document.getElementById('meta-processed').textContent =
+          `範圍 ${fmtExact(mmP.min)}–${fmtExact(mmP.max)} · 重心 ${fmtCoord(computed.centroids.processed)}`;
+
+        // Column 1: Mode & Original Image controls
+        const isDraw = state.mode === 'draw';
+        gridEls.original.classList.toggle('draw-mode', isDraw);
+        document.getElementById('tab-preset').classList.toggle('active', !isDraw);
+        document.getElementById('tab-preset').setAttribute('aria-selected', String(!isDraw));
+        document.getElementById('tab-draw').classList.toggle('active', isDraw);
+        document.getElementById('tab-draw').setAttribute('aria-selected', String(isDraw));
+        document.getElementById('panel-preset').classList.toggle('hidden', isDraw);
+        document.getElementById('panel-draw').classList.toggle('hidden', !isDraw);
+
+        document.querySelectorAll('.digit-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.digit) === state.selectedDigit && !state.isCustomEdited);
+        });
+
+        const captionOrig = state.isCustomEdited
+          ? '自訂繪製影像（8×8 灰階）'
+          : `預設數字 ${state.selectedDigit}（8×8 灰階）`;
+        document.getElementById('caption-original').textContent = captionOrig;
+        document.getElementById('source-summary').textContent = state.isCustomEdited
+          ? '自行繪製畫布（64 像素）'
+          : `教學示意預設數字 ${state.selectedDigit}（64 像素）`;
+
+        document.getElementById('restore-digit-label').textContent = String(state.selectedDigit);
+        const activeBrush = state.eraser ? 0 : state.brushValue;
+        document.getElementById('brush-slider').value = String(state.brushValue);
+        document.getElementById('brush-val').textContent = state.eraser ? `0（橡皮擦）` : String(state.brushValue);
+        document.getElementById('brush-swatch').style.backgroundColor = grayColor(activeBrush);
+        const eraserBtn = document.getElementById('btn-eraser');
+        eraserBtn.classList.toggle('active-tool', state.eraser);
+        eraserBtn.setAttribute('aria-pressed', String(state.eraser));
+
+        // Column 2: Transform Controls & Order Bar
+        const t = state.transforms;
+        document.getElementById('row-t-brightness').classList.toggle('enabled', t.brightness.enabled);
+        document.getElementById('en-brightness').checked = t.brightness.enabled;
+        document.getElementById('sl-brightness').value = String(t.brightness.factor);
+        document.getElementById('sv-brightness').textContent = t.brightness.factor.toFixed(2);
+        document.getElementById('val-brightness').textContent = `× ${t.brightness.factor.toFixed(2)}`;
+
+        document.getElementById('row-t-contrast').classList.toggle('enabled', t.contrast.enabled);
+        document.getElementById('en-contrast').checked = t.contrast.enabled;
+        document.getElementById('sl-contrast').value = String(t.contrast.factor);
+        document.getElementById('sv-contrast').textContent = t.contrast.factor.toFixed(2);
+        document.getElementById('val-contrast').textContent = `× ${t.contrast.factor.toFixed(2)}`;
+
+        document.getElementById('row-t-translation').classList.toggle('enabled', t.translation.enabled);
+        document.getElementById('en-translation').checked = t.translation.enabled;
+        document.getElementById('sl-tx').value = String(t.translation.dx);
+        document.getElementById('sl-ty').value = String(t.translation.dy);
+        document.getElementById('sv-tx').textContent = t.translation.dx > 0 ? `+${t.translation.dx}` : String(t.translation.dx);
+        document.getElementById('sv-ty').textContent = t.translation.dy > 0 ? `+${t.translation.dy}` : String(t.translation.dy);
+        document.getElementById('val-translation').textContent = `(${t.translation.dx}, ${t.translation.dy})`;
+
+        document.getElementById('row-t-rotation').classList.toggle('enabled', t.rotation.enabled);
+        document.getElementById('en-rotation').checked = t.rotation.enabled;
+        document.getElementById('sl-rotation').value = String(t.rotation.angle);
+        document.getElementById('sv-rotation').textContent = `${t.rotation.angle}°`;
+        document.getElementById('val-rotation').textContent = `${t.rotation.angle}°`;
+
+        document.getElementById('row-t-scaling').classList.toggle('enabled', t.scaling.enabled);
+        document.getElementById('en-scaling').checked = t.scaling.enabled;
+        document.getElementById('sl-scaling').value = String(t.scaling.factor);
+        document.getElementById('sv-scaling').textContent = t.scaling.factor.toFixed(2);
+        document.getElementById('val-scaling').textContent = `× ${t.scaling.factor.toFixed(2)}`;
+
+        const bCfg = BLUR_CONFIG[t.blur.level] || BLUR_CONFIG[1];
+        document.getElementById('row-t-blur').classList.toggle('enabled', t.blur.enabled);
+        document.getElementById('en-blur').checked = t.blur.enabled;
+        document.getElementById('sl-blur').value = String(t.blur.level);
+        document.getElementById('sv-blur').textContent = `Lv.${t.blur.level}`;
+        document.getElementById('val-blur').textContent = bCfg.name;
+        document.getElementById('blur-kernel-info').textContent = bCfg.desc;
+
+        const noiseCount = Math.round((64 * t.noise.ratio) / 100);
+        document.getElementById('row-t-noise').classList.toggle('enabled', t.noise.enabled);
+        document.getElementById('en-noise').checked = t.noise.enabled;
+        document.getElementById('sl-noise').value = String(t.noise.ratio);
+        document.getElementById('sv-noise').textContent = `${t.noise.ratio}%`;
+        document.getElementById('val-noise').textContent = `${t.noise.ratio}% (${noiseCount}格)`;
+        document.getElementById('noise-seed-info').textContent = `固定種子 Seed #${t.noise.seed}`;
+
+        document.getElementById('row-t-occlusion').classList.toggle('enabled', t.occlusion.enabled);
+        document.getElementById('en-occlusion').checked = t.occlusion.enabled;
+        document.getElementById('sl-occ-r').value = String(t.occlusion.row);
+        document.getElementById('sl-occ-c').value = String(t.occlusion.col);
+        document.getElementById('sl-occ-w').value = String(t.occlusion.width);
+        document.getElementById('sl-occ-h').value = String(t.occlusion.height);
+        document.getElementById('sv-occ-r').textContent = String(t.occlusion.row);
+        document.getElementById('sv-occ-c').textContent = String(t.occlusion.col);
+        document.getElementById('sv-occ-w').textContent = String(t.occlusion.width);
+        document.getElementById('sv-occ-h').textContent = String(t.occlusion.height);
+        document.getElementById('val-occlusion').textContent = `(${t.occlusion.row},${t.occlusion.col}) ${t.occlusion.width}×${t.occlusion.height}`;
+
+        const actT = computed.activeTransforms;
+        const tBar = document.getElementById('transform-order-bar');
+        if (actT.length === 0) {
+          tBar.innerHTML = '<strong>處理順序：</strong>原始影像（無啟用變化）';
+          document.getElementById('caption-transformed').textContent = '尚未啟用影像變化';
+        } else {
+          const stepsHtml = actT
+            .map((k, idx) => `<span class="pipe-step-trans">${idx + 1}. ${TRANSFORM_LABELS[k]}</span>`)
+            .join('<span class="pipe-arrow">→</span>');
+          tBar.innerHTML = `<strong>處理順序：</strong>原始<span class="pipe-arrow">→</span>${stepsHtml}`;
+          document.getElementById('caption-transformed').textContent = `已啟用 ${actT.length} 項影像變化`;
+        }
+
+        // Column 3: Preprocessing Controls & Order Bar
+        const ppOrd = state.preprocessOrder;
+        const isNone = ppOrd.length === 0;
+        const noneBtn = document.getElementById('btn-pp-none');
+        noneBtn.classList.toggle('active', isNone);
+        noneBtn.setAttribute('aria-pressed', String(isNone));
+        document.getElementById('pp-none-state').textContent = isNone ? '啟用中' : '點擊清除';
+
+        const allPP = ['normalize', 'binarize', 'mean', 'median', 'center'];
+        for (const key of allPP) {
+          const pos = ppOrd.indexOf(key);
+          const enabled = pos !== -1;
+          document.getElementById(`row-p-${key}`).classList.toggle('enabled', enabled);
+          document.getElementById(`pp-${key}`).checked = enabled;
+
+          const ordEl = document.getElementById(`ord-${key}`);
+          if (enabled) {
+            ordEl.innerHTML =
+              `<span class="order-index">#${pos + 1}</span>` +
+              `<button type="button" class="btn-icon" data-move="${key}" data-dir="-1" title="往前移動" aria-label="將${PREPROCESS_LABELS[key]}往前移動" ${pos === 0 ? 'disabled' : ''}>↑</button>` +
+              `<button type="button" class="btn-icon" data-move="${key}" data-dir="1" title="往後移動" aria-label="將${PREPROCESS_LABELS[key]}往後移動" ${pos === ppOrd.length - 1 ? 'disabled' : ''}>↓</button>`;
+          } else {
+            ordEl.innerHTML = '';
+          }
+        }
+
+        // Binarization threshold readout
+        document.getElementById('sl-threshold').value = String(state.binarizeThreshold);
+        document.getElementById('sv-threshold').textContent = state.binarizeThreshold.toFixed(1);
+
+        // Normalization before/after readout
+        const normEl = document.getElementById('info-normalize');
+        if (computed.normInfo) {
+          const ni = computed.normInfo;
+          if (ni.zeroRange) {
+            normEl.textContent = `處理前：min ${fmtExact(ni.beforeMin)}, max ${fmtExact(ni.beforeMax)}（max = min，全部設為 0）`;
+          } else {
+            normEl.textContent = `處理前：min ${fmtExact(ni.beforeMin)}, max ${fmtExact(ni.beforeMax)} → 處理後：min ${fmtExact(ni.afterMin)}, max ${fmtExact(ni.afterMax)}`;
+          }
+        } else {
+          normEl.textContent = `目前輸入：min ${fmtExact(mmT.min)}, max ${fmtExact(mmT.max)}（未啟用）`;
+        }
+
+        // Centering before/after readout
+        const centEl = document.getElementById('info-center');
+        if (computed.centerInfo) {
+          const ci = computed.centerInfo;
+          if (ci.zeroSum) {
+            centEl.textContent = '總亮度為 0，無法計算重心，維持原影像。';
+          } else {
+            const sdx = ci.dx > 0 ? `+${ci.dx}` : String(ci.dx);
+            const sdy = ci.dy > 0 ? `+${ci.dy}` : String(ci.dy);
+            centEl.textContent = `處理前：${fmtCoord(ci.before)} → 處理後：${fmtCoord(ci.after)} · 平移 (Δc ${sdx}, Δr ${sdy})`;
+          }
+        } else {
+          centEl.textContent = `目前輸入重心：${fmtCoord(computed.centroids.transformed)}（未啟用）`;
+        }
+
+        const pBar = document.getElementById('preprocess-order-bar');
+        if (isNone) {
+          pBar.innerHTML = '<strong>執行順序：</strong>變化後影像（不處理）';
+          document.getElementById('caption-processed').textContent = '目前：不處理（保留變化後影像）';
+        } else {
+          const stepsHtml = ppOrd
+            .map((k, idx) => `<span class="pipe-step-proc">${idx + 1}. ${PREPROCESS_LABELS[k]}</span>`)
+            .join('<span class="pipe-arrow">→</span>');
+          pBar.innerHTML = `<strong>執行順序：</strong>變化後<span class="pipe-arrow">→</span>${stepsHtml}`;
+          document.getElementById('caption-processed').textContent = `已串接 ${ppOrd.length} 項前處理`;
+        }
+      }
+
+      function renderAll() {
+        runPipeline();
+        renderGrayGrid('original', computed.original);
+        renderGrayGrid('transformed', computed.transformed);
+        renderGrayGrid('processed', computed.processed);
+        renderCentroidOverlay('centroid-original', computed.centroids.original);
+        renderCentroidOverlay('centroid-transformed', computed.centroids.transformed);
+        renderCentroidOverlay('centroid-processed', computed.centroids.processed);
+        renderHeatmap();
+        renderInspector();
+        renderDistanceTable();
+        renderExport();
+        renderMetaAndControls();
+      }
+
+      /* =====================================================================
+         7. Clipboard Helper (works in HTTPS, localhost, iframes, and file://)
+         ===================================================================== */
+      function copyText(text, feedbackEl) {
+        function showSuccess() {
+          feedbackEl.textContent = '已複製！';
+          clearTimeout(feedbackEl._timer);
+          feedbackEl._timer = setTimeout(() => {
+            feedbackEl.textContent = '';
+          }, 2000);
+        }
+        function fallbackCopy() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showSuccess();
+          } catch (err) {
+            feedbackEl.textContent = '請手動複製';
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(showSuccess).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      /* =====================================================================
+         8. Event Binding
+         ===================================================================== */
+      function clearScenarioHighlight() {
+        state.activeScenario = null;
+      }
+
+      function selectPixel(row, col) {
+        state.selectedPixel = { row, col };
+        renderAll();
+      }
+
+      function paintOriginalCell(row, col) {
+        const idx = row * 8 + col;
+        const val = state.eraser ? 0 : state.brushValue;
+        state.selectedPixel = { row, col };
+        if (state.original[idx] !== val) {
+          state.original[idx] = val;
+          state.isCustomEdited = true;
+          clearScenarioHighlight();
+          renderAll();
+        } else {
+          // Still update highlighted selected pixel
+          renderGrayGrid('original', computed.original);
+          renderGrayGrid('transformed', computed.transformed);
+          renderGrayGrid('processed', computed.processed);
+          renderHeatmap();
+          renderInspector();
+        }
+      }
+
+      function bindEvents() {
+        // Reset entire lab
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          state = createInitialState();
+          renderAll();
+        });
+
+        // Quick Scenarios
+        document.querySelectorAll('.scenario-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.scenario;
+            if (!SCENARIOS[key]) return;
+            SCENARIOS[key].apply(state);
+            state.activeScenario = key;
+            renderAll();
+          });
+        });
+
+        // Global view toggles
+        document.getElementById('toggle-values').addEventListener('change', (e) => {
+          state.showValues = e.target.checked;
+          renderAll();
+        });
+
+        function onCentroidToggle(e) {
+          state.showCentroid = e.target.checked;
+          renderAll();
+        }
+        document.getElementById('toggle-centroid').addEventListener('change', onCentroidToggle);
+        document.getElementById('toggle-centroid-sub').addEventListener('change', onCentroidToggle);
+
+        // Mode A / Mode B tabs
+        document.getElementById('tab-preset').addEventListener('click', () => {
+          state.mode = 'preset';
+          renderAll();
+        });
+        document.getElementById('tab-draw').addEventListener('click', () => {
+          state.mode = 'draw';
+          renderAll();
+        });
+
+        // Preset Digit Picker
+        document.getElementById('digit-picker').addEventListener('click', (e) => {
+          const btn = e.target.closest('.digit-btn');
+          if (!btn) return;
+          const d = Number(btn.dataset.digit);
+          state.selectedDigit = d;
+          state.original = PRESET_DIGITS[d].slice();
+          state.isCustomEdited = false;
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        // Draw tools
+        document.getElementById('brush-slider').addEventListener('input', (e) => {
+          state.brushValue = Number(e.target.value);
+          state.eraser = false;
+          renderMetaAndControls();
+        });
+
+        document.querySelectorAll('[data-brush]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.brushValue = Number(btn.dataset.brush);
+            state.eraser = false;
+            renderMetaAndControls();
+          });
+        });
+
+        document.getElementById('btn-eraser').addEventListener('click', () => {
+          state.eraser = !state.eraser;
+          renderMetaAndControls();
+        });
+
+        document.getElementById('btn-clear-canvas').addEventListener('click', () => {
+          state.original = new Array(64).fill(0);
+          state.isCustomEdited = true;
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        document.getElementById('btn-restore-digit').addEventListener('click', () => {
+          state.original = PRESET_DIGITS[state.selectedDigit].slice();
+          state.isCustomEdited = false;
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        document.getElementById('btn-copy-orig-cpp').addEventListener('click', () => {
+          const res = formatExportData(computed.original, 'original', 'cpp', '1d', false);
+          copyText(res.code, document.getElementById('orig-copy-msg'));
+        });
+
+        // Pointer drawing / pixel selection on Original grid (supports mouse & touch drag)
+        let isDrawing = false;
+        let lastPaintedIdx = -1;
+
+        function handleOriginalPointerAt(clientX, clientY) {
+          const el = document.elementFromPoint(clientX, clientY);
+          if (!el) return;
+          const cell = el.closest ? el.closest('.pixel-cell[data-grid="original"]') : null;
+          if (!cell) return;
+          const idx = Number(cell.dataset.idx);
+          if (idx === lastPaintedIdx) return;
+          lastPaintedIdx = idx;
+          paintOriginalCell(Number(cell.dataset.row), Number(cell.dataset.col));
+        }
+
+        gridEls.original.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const cell = e.target.closest('.pixel-cell');
+          if (!cell) return;
+          const r = Number(cell.dataset.row);
+          const c = Number(cell.dataset.col);
+
+          if (state.mode === 'draw') {
+            e.preventDefault();
+            isDrawing = true;
+            lastPaintedIdx = r * 8 + c;
+            paintOriginalCell(r, c);
+          } else {
+            selectPixel(r, c);
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDrawing) return;
+          handleOriginalPointerAt(e.clientX, e.clientY);
+        });
+
+        function stopDrawing() {
+          isDrawing = false;
+          lastPaintedIdx = -1;
+        }
+        window.addEventListener('pointerup', stopDrawing);
+        window.addEventListener('pointercancel', stopDrawing);
+
+        // Pixel selection on transformed, processed, heatmap grids (and keyboard Enter/Space on all grids)
+        ['transformed', 'processed', 'heatmap'].forEach((key) => {
+          gridEls[key].addEventListener('click', (e) => {
+            const cell = e.target.closest('.pixel-cell');
+            if (!cell) return;
+            selectPixel(Number(cell.dataset.row), Number(cell.dataset.col));
+          });
+        });
+
+        Object.keys(gridEls).forEach((key) => {
+          gridEls[key].addEventListener('keydown', (e) => {
+            const cell = e.target.closest('.pixel-cell');
+            if (!cell) return;
+            const r = Number(cell.dataset.row);
+            const c = Number(cell.dataset.col);
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (key === 'original' && state.mode === 'draw') {
+                paintOriginalCell(r, c);
+              } else {
+                selectPixel(r, c);
+              }
+            }
+          });
+        });
+
+        // ---- Column 2: Transform Controls ----
+        document.getElementById('btn-reset-transforms').addEventListener('click', () => {
+          resetTransformsState(state);
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        function bindToggle(id, group) {
+          document.getElementById(id).addEventListener('change', (e) => {
+            state.transforms[group].enabled = e.target.checked;
+            clearScenarioHighlight();
+            renderAll();
+          });
+        }
+
+        function bindTransformSlider(id, group, prop, parser) {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.transforms[group][prop] = parser(e.target.value);
+            if (!state.transforms[group].enabled) {
+              state.transforms[group].enabled = true;
+            }
+            clearScenarioHighlight();
+            renderAll();
+          });
+        }
+
+        bindToggle('en-brightness', 'brightness');
+        bindTransformSlider('sl-brightness', 'brightness', 'factor', parseFloat);
+
+        bindToggle('en-contrast', 'contrast');
+        bindTransformSlider('sl-contrast', 'contrast', 'factor', parseFloat);
+
+        bindToggle('en-translation', 'translation');
+        bindTransformSlider('sl-tx', 'translation', 'dx', (v) => parseInt(v, 10));
+        bindTransformSlider('sl-ty', 'translation', 'dy', (v) => parseInt(v, 10));
+
+        bindToggle('en-rotation', 'rotation');
+        bindTransformSlider('sl-rotation', 'rotation', 'angle', (v) => parseInt(v, 10));
+
+        bindToggle('en-scaling', 'scaling');
+        bindTransformSlider('sl-scaling', 'scaling', 'factor', parseFloat);
+
+        bindToggle('en-blur', 'blur');
+        bindTransformSlider('sl-blur', 'blur', 'level', (v) => parseInt(v, 10));
+
+        bindToggle('en-noise', 'noise');
+        bindTransformSlider('sl-noise', 'noise', 'ratio', (v) => parseInt(v, 10));
+
+        document.getElementById('btn-regen-noise').addEventListener('click', () => {
+          // Advance seed deterministically without disturbing other parameters
+          const next = ((state.transforms.noise.seed * 48271 + 137) % 89999) + 1000;
+          state.transforms.noise.seed = next === state.transforms.noise.seed ? next + 1 : next;
+          if (!state.transforms.noise.enabled) {
+            state.transforms.noise.enabled = true;
+          }
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        bindToggle('en-occlusion', 'occlusion');
+        bindTransformSlider('sl-occ-r', 'occlusion', 'row', (v) => parseInt(v, 10));
+        bindTransformSlider('sl-occ-c', 'occlusion', 'col', (v) => parseInt(v, 10));
+        bindTransformSlider('sl-occ-w', 'occlusion', 'width', (v) => parseInt(v, 10));
+        bindTransformSlider('sl-occ-h', 'occlusion', 'height', (v) => parseInt(v, 10));
+
+        // ---- Column 3: Preprocessing Controls ----
+        function setPreprocessNone() {
+          state.preprocessOrder = [];
+          clearScenarioHighlight();
+          renderAll();
+        }
+        document.getElementById('btn-pp-none').addEventListener('click', setPreprocessNone);
+        document.getElementById('btn-reset-preprocess').addEventListener('click', setPreprocessNone);
+
+        document.querySelectorAll('[data-pp]').forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            const key = cb.dataset.pp;
+            const idx = state.preprocessOrder.indexOf(key);
+            if (e.target.checked && idx === -1) {
+              state.preprocessOrder.push(key);
+            } else if (!e.target.checked && idx !== -1) {
+              state.preprocessOrder.splice(idx, 1);
+            }
+            clearScenarioHighlight();
+            renderAll();
+          });
+        });
+
+        document.getElementById('sl-threshold').addEventListener('input', (e) => {
+          state.binarizeThreshold = parseFloat(e.target.value);
+          if (!state.preprocessOrder.includes('binarize')) {
+            state.preprocessOrder.push('binarize');
+          }
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        // Reorder preprocessing steps via event delegation
+        document.querySelector('.stage-col.accent-mint').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-move]');
+          if (!btn || btn.disabled) return;
+          const key = btn.dataset.move;
+          const dir = parseInt(btn.dataset.dir, 10);
+          const idx = state.preprocessOrder.indexOf(key);
+          const next = idx + dir;
+          if (idx === -1 || next < 0 || next >= state.preprocessOrder.length) return;
+          const tmp = state.preprocessOrder[idx];
+          state.preprocessOrder[idx] = state.preprocessOrder[next];
+          state.preprocessOrder[next] = tmp;
+          clearScenarioHighlight();
+          renderAll();
+        });
+
+        // ---- Heatmap Toggle ----
+        document.getElementById('hm-tab-trans').addEventListener('click', () => {
+          state.heatmapTarget = 'transformed';
+          renderHeatmap();
+          renderInspector();
+        });
+        document.getElementById('hm-tab-proc').addEventListener('click', () => {
+          state.heatmapTarget = 'processed';
+          renderHeatmap();
+          renderInspector();
+        });
+
+        // ---- C++ Export ----
+        document.querySelectorAll('[data-exp-src]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.exportSource = btn.dataset.expSrc;
+            renderExport();
+          });
+        });
+        document.querySelectorAll('[data-exp-fmt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.exportFormat = btn.dataset.expFmt;
+            renderExport();
+          });
+        });
+        document.querySelectorAll('[data-exp-dim]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.exportCppDim = btn.dataset.expDim;
+            renderExport();
+          });
+        });
+        document.getElementById('exp-round-int').addEventListener('change', (e) => {
+          state.exportRoundInt = e.target.checked;
+          renderExport();
+        });
+        document.getElementById('btn-copy-export').addEventListener('click', () => {
+          const code = document.getElementById('export-code').textContent || '';
+          copyText(code, document.getElementById('exp-copy-msg'));
+        });
+      }
+
+      /* =====================================================================
+         9. Bootstrap
+         ===================================================================== */
+      buildPixelGrid('original');
+      buildPixelGrid('transformed');
+      buildPixelGrid('processed');
+      buildPixelGrid('heatmap');
+      buildDigitPicker();
+      buildLegendBar();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
